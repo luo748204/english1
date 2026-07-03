@@ -996,7 +996,7 @@ function renderLesson(){
 
     <div class="card">
       <h2>📖 核心词汇 <span style="font-size:11px;color:var(--sub);font-weight:400;">（点击单词听发音）</span></h2>
-      <div class="vgrid">${L.vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="speak('${v[0].replace(/'/g,\"\\'\")}')" title="点击听发音"><div class="en">🔊 ${v[0]}</div><div class="zh">${v[1]}</div>${v.length>=4&&v[2]?`<div class="ex">💬 ${v[2]}</div><div class="exzh">${v[3]||''}</div>`:''}</div>`).join('')}</div>
+      <div class="vgrid">${L.vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="var w=this.querySelector('.en').textContent.replace('🔊 ','');speak(w)" title="点击听发音"><div class="en">🔊 ${v[0]}</div><div class="zh">${v[1]}</div>${v.length>=4&&v[2]?`<div class="ex">💬 ${v[2]}</div><div class="exzh">${v[3]||''}</div>`:''}</div>`).join('')}</div>
     </div>
 
     <div class="card">
@@ -1030,7 +1030,7 @@ function renderLesson(){
     ` : `
     <div class="card"><h2>📝 复习任务</h2>
       ${L.dialogue.filter(d=>d[1]).map(d=>`<p style="font-size:14px;margin:6px 0;">${d[1]}</p>`).join('')}</div>
-    <div class="card"><h2>📖 复习词汇</h2><div class="vgrid">${L.vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="speak('${v[0].replace(/'/g,\"\\'\")}')" title="点击听发音"><div class="en">🔊 ${v[0]}</div><div class="zh">${v[1]}</div>${v.length>=4&&v[2]?`<div class="ex">💬 ${v[2]}</div><div class="exzh">${v[3]||''}</div>`:''}</div>`).join('')}</div></div>
+    <div class="card"><h2>📖 复习词汇</h2><div class="vgrid">${L.vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="var w=this.querySelector('.en').textContent.replace('🔊 ','');speak(w)" title="点击听发音"><div class="en">🔊 ${v[0]}</div><div class="zh">${v[1]}</div>${v.length>=4&&v[2]?`<div class="ex">💬 ${v[2]}</div><div class="exzh">${v[3]||''}</div>`:''}</div>`).join('')}</div></div>
     <div class="card"><h2>📝 ${L.grammar.t}</h2><p>${L.grammar.d}</p><p style="background:var(--greenl);padding:10px;border-radius:7px;margin-top:8px;">${L.grammar.ex}</p></div>
     <div class="card"><h2>✏️ 复习检测</h2>
       ${L.quiz.map((q,i)=>`
@@ -1083,7 +1083,7 @@ function renderVocab(){
   document.getElementById('vocab-content').innerHTML=`
     <div class="card"><h2>📝 ${S.level} 级核心词汇本</h2>
       <p style="font-size:13px;color:var(--sub);margin-bottom:10px;">每天学${S.level==='A1'?'7-10':S.level==='A2'?'10-15':S.level==='B2'?'20-25':'15-20'}个，在句子里记忆，不要孤立背。</p>
-      <div class="vgrid">${vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="speak('${v.en.replace(/'/g,\"\\'\")}')" title="点击听发音"><div class="en">🔊 ${v.en}</div><div class="zh">${v.zh}</div>${v.ex?`<div class="ex">💬 ${v.ex}</div><div class="exzh">${v.exzh||''}</div>`:''}</div>`).join('')}</div>
+      <div class="vgrid">${vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="var w=this.querySelector('.en').textContent.replace('🔊 ','');speak(w)" title="点击听发音"><div class="en">🔊 ${v.en}</div><div class="zh">${v.zh}</div>${v.ex?`<div class="ex">💬 ${v.ex}</div><div class="exzh">${v.exzh||''}</div>`:''}</div>`).join('')}</div>
     </div>
     <div class="card">
       <h2>🧠 记忆技巧</h2>
