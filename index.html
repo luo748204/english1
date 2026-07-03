@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 英语自习室 Pro</title>
+<style>
+:root {
+  --bg:#f7f5f2; --card:#fff; --text:#1e1b18; --sub:#6b6358;
+  --blue:#35688c; --bluel:#ecf3f8; --green:#4a7c59; --greenl:#ecf4ee;
+  --gold:#b8860b; --goldl:#fef9ee; --red:#b33a3a; --redl:#fdf2f2;
+  --purple:#6b4e8a; --purplel:#f4f0f8; --r:10px; --sh:0 1px 4px rgba(0,0,0,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+nav{background:#1e1b18;padding:0 12px;display:flex;align-items:center;height:50px;position:sticky;top:0;z-index:100;overflow-x:auto;white-space:nowrap;}
+nav .logo{font-size:17px;color:#fff;margin-right:12px;flex-shrink:0;}
+nav a{color:rgba(255,255,255,.7);text-decoration:none;padding:6px 11px;border-radius:6px;font-size:12px;cursor:pointer;transition:.2s;flex-shrink:0;}
+nav a:hover,nav a.on{background:rgba(255,255,255,.12);color:#fff;}
+.container{max-width:920px;margin:0 auto;padding:18px 12px 40px;}
+.page{display:none;}
+.page.active{display:block;animation:in .3s;}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:14px;}
+.card h2{font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.card h3{font-size:15px;color:var(--blue);margin:12px 0 6px;}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.st{background:var(--card);border-radius:var(--r);padding:14px 10px;text-align:center;box-shadow:var(--sh);}
+.st .v{font-size:28px;font-weight:900}.st .l{font-size:11px;color:var(--sub);margin-top:2px;}
+.st.s0 .v{color:#e67e22}.st.s1 .v{color:var(--blue)}.st.s2 .v{color:var(--green)}.st.s3 .v{color:var(--purple)}
+
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;}
+.btn-p{background:var(--blue);color:#fff}.btn-p:hover{opacity:.9}
+.btn-s{background:var(--green);color:#fff}.btn-s:hover{opacity:.9}
+.btn-o{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn-o:hover{background:var(--bluel)}
+.btn-r{background:var(--red);color:#fff}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:5px}
+
+/* Level badge */
+.lvl-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-weight:700;font-size:14px;}
+.lvl-a1{background:#ffe0b2;color:#e65100}.lvl-a2{background:#fff9c4;color:#f57f17}
+.lvl-b1{background:#c8e6c9;color:#1b5e20}.lvl-b2{background:#b3e5fc;color:#01579b}
+.lvl-c1{background:#e1bee7;color:#4a148c}
+
+/* Compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
+.compare .bad,.compare .good{padding:12px;border-radius:8px;font-size:12px;line-height:1.6;}
+.compare .bad{background:var(--redl);border-left:3px solid var(--red);}
+.compare .good{background:var(--greenl);border-left:3px solid var(--green);}
+.compare .ttl{font-weight:700;font-size:13px;margin-bottom:5px;}
+
+/* Test */
+.test-q{margin:12px 0;padding:14px;background:#fafaf8;border-radius:8px;}
+.test-q .q-num{font-weight:700;color:var(--blue);margin-bottom:6px;}
+.test-q .q-word{font-size:20px;font-weight:700;margin:6px 0;}
+.test-q .q-sentence{font-size:13px;color:var(--sub);margin-bottom:8px;line-height:1.5;}
+.test-q label{display:block;padding:8px 12px;margin:3px 0;border-radius:6px;cursor:pointer;font-size:14px;transition:.2s;border:1.5px solid transparent;}
+.test-q label:hover{background:#f0eeea;}
+.test-q label.chosen{background:var(--bluel);border-color:var(--blue);font-weight:600;}
+.test-q input[type=radio]{margin-right:8px;}
+
+/* Progress bar */
+.pbar{background:#e5e1da;border-radius:7px;height:14px;margin:8px 0;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:7px;transition:.5s;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;}
+.pbar-fill.blue{background:linear-gradient(90deg,var(--blue),#5195c2);}
+.pbar-fill.green{background:linear-gradient(90deg,var(--green),#6fae7e);}
+
+/* Dialogue */
+.dialogue{background:var(--bluel);border-radius:8px;padding:14px;margin:8px 0;}
+.dialogue .ln{display:flex;gap:8px;margin:6px 0;font-size:13px;}
+.dialogue .spk{font-weight:700;color:var(--blue);min-width:40px;}
+
+/* Vocab */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:6px 0;}
+.vitem{background:#fafaf8;border-radius:7px;padding:9px 12px;font-size:12px;}
+.vitem .en{font-weight:700}.vitem .zh{color:var(--sub);font-size:11px;}
+.vitem .ex{font-size:12px;color:#555;margin-top:4px;padding-top:4px;border-top:1px dashed #e0ddd8;line-height:1.4;}
+.vitem .exzh{font-size:11px;color:var(--sub);}
+
+/* Quiz */
+.quiz-q{margin:8px 0;padding:10px;background:#fafaf8;border-radius:7px;}
+.quiz-q .q{font-weight:600;font-size:13px;margin-bottom:6px;}
+.quiz-q label{display:block;padding:5px 8px;margin:2px 0;border-radius:5px;cursor:pointer;font-size:13px;}
+.quiz-q label:hover{background:#f0eeea;}
+.quiz-q label.correct{background:var(--greenl);border:1px solid var(--green);}
+.quiz-q label.wrong{background:var(--redl);border:1px solid var(--red);}
+.quiz-fb{font-weight:600;font-size:13px;margin-top:4px;}
+
+/* Flashcards */
+.fc-wrap{perspective:1000px;max-width:440px;height:200px;margin:14px auto;cursor:pointer;}
+.fc-card{width:100%;height:100%;position:relative;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;}
+.fc-front{background:linear-gradient(135deg,#5c6bc0,#7e57c2);color:#fff;}
+.fc-back{background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;transform:rotateY(180deg);}
+.fc-front .big{font-size:22px;font-weight:700}.fc-back .big{font-size:20px;font-weight:700}
+.fc-back .sm{font-size:13px;opacity:.85;margin-top:5px;}
+.fc-nav{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;}
+
+/* Video */
+.vgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.vcard{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--sh);cursor:pointer;transition:.2s;}
+.vcard:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1);}
+.vcard .vi{font-size:26px;margin-bottom:4px}.vcard .vt{font-weight:700;font-size:14px;margin-bottom:3px}
+.vcard .vm{font-size:11px;color:var(--sub)}.vcard .vl{font-size:11px;color:var(--blue);margin-top:4px;display:inline-block;}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}
+.tabs button{padding:5px 12px;border-radius:14px;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:12px;font-family:inherit;transition:.2s;}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+/* Lesson plan card */
+.plan-day{background:#fafaf8;border-radius:8px;padding:12px;margin:6px 0;border-left:4px solid var(--blue);}
+.plan-day .d{font-weight:700;color:var(--blue);font-size:14px;}
+.plan-day .tasks{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6;}
+
+/* Responsive */
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .compare{grid-template-columns:1fr}
+  .vgrid2{grid-template-columns:1fr}
+}
+
+.reading-passage{background:#fafaf8;padding:16px;border-radius:8px;font-size:14px;line-height:1.8;margin:8px 0;}
+.reading-passage .en-text{color:var(--text);}
+.reading-passage .zh-text{color:var(--sub);font-size:12px;margin-top:8px;padding-top:8px;border-top:1px dashed #ddd;}
+
+/* Speaker button */
+.spk-btn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:none;background:#e8f0f6;color:var(--blue);cursor:pointer;font-size:13px;transition:.2s;flex-shrink:0;margin-left:4px;}
+.spk-btn:hover{background:var(--blue);color:#fff;transform:scale(1.1);}
+.spk-btn.speaking{background:#e67e22;color:#fff;animation:pulse .6s infinite;}
+.spk-btn-light{background:rgba(255,255,255,.25);color:#fff;border:1.5px solid rgba(255,255,255,.5);width:30px;height:30px;font-size:15px;}
+.spk-btn-light:hover{background:rgba(255,255,255,.35);}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* Voice selector */
+.voice-select{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #ddd;background:#fff;color:var(--text);font-family:inherit;max-width:140px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">📚 自习室Pro</div>
+  <a class="on" onclick="go('home')">🏠 首页</a>
+  <a onclick="go('test')">📊 水平摸底</a>
+  <a onclick="go('plan')">📋 我的计划</a>
+  <a onclick="go('lesson')">📖 每日一课</a>
+  <a onclick="go('vocab')">📝 词汇本</a>
+  <a onclick="go('flashcards')">🃏 闪卡</a>
+  <a onclick="go('videos')">🎬 视频课</a>
+  <a onclick="go('timer')">⏱️ 计时</a>
+</nav>
+
+<div class="container">
+
+<!-- ==================== HOME ==================== -->
+<div id="pg-home" class="page active">
+
+  <div class="stats">
+    <div class="st s0"><div class="v" id="s-streak">0</div><div class="l">🔥 连续打卡</div></div>
+    <div class="st s1"><div class="v" id="s-days">0</div><div class="l">📅 累计天数</div></div>
+    <div class="st s2"><div class="v" id="s-words">0</div><div class="l">📖 累计单词</div></div>
+    <div class="st s3"><div class="v" id="s-mins">0</div><div class="l">⏱️ 累计分钟</div></div>
+  </div>
+
+  <!-- Level display -->
+  <div class="card" id="home-level-card">
+    <h2>🎯 我的英语水平</h2>
+    <div id="home-level-info"></div>
+    <button class="btn btn-p btn-sm" onclick="go('test')" style="margin-top:8px;" id="retest-btn">📊 重新摸底测试</button>
+    <span style="margin-left:12px;font-size:12px;color:var(--sub);">朗读语音：</span>
+    <select class="voice-select" id="voice-selector" onchange="setVoice(this.value)" style="margin-top:8px;"></select>
+    <button class="btn btn-o btn-sm" onclick="speakStop()" style="margin-top:8px;margin-left:4px;" title="停止朗读">⏹</button>
+  </div>
+
+  <div class="card" id="quick-guide" style="display:none;background:linear-gradient(135deg,#f8f5e8,#fef9ee);border-left:4px solid var(--gold);">
+    <h2>📋 每天怎么用？按顺序做就行（30-45分钟）</h2>
+    <div style="font-size:13px;line-height:2;color:#4a3f2a;">
+      👉 看下面的「今日任务」→ 从第1项开始做 → 做完一项勾掉一项 → 全部做完点「🎉完成打卡」<br>
+      📖 <b>每日一课</b> 是核心内容（对话+词汇+语法+练习+阅读），每天必看<br>
+      📝 <b>词汇本</b> 每天花5分钟过一遍，B2重点看生词<br>
+      🎬 <b>视频课</b> 每课底部有B站链接，点进去跟练口语<br>
+      🃏 <b>闪卡</b> 是碎片时间自测用的——看到中文想英文，点击翻转对答案<br>
+      ⏱️ <b>计时器</b> 帮你保持专注，打开后放到一边，时间到了再停
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✅ 今日任务 <span style="font-size:12px;color:var(--sub);font-weight:400;" id="today-label"></span></h2>
+    <div id="today-list"></div>
+    <button class="btn btn-s" onclick="checkin()" style="margin-top:8px;" id="ck-btn">🎉 完成打卡</button>
+    <p id="ck-done" style="display:none;color:var(--green);font-weight:600;margin-top:6px;"></p>
+  </div>
+
+  <!-- Learning philosophy -->
+  <div class="card">
+    <h2>🧠 学英语的正确打开方式</h2>
+    <div class="compare">
+      <div class="bad"><div class="ttl" style="color:var(--red);">❌ 大多数人的低效做法</div>
+        • 每天背100个词，只记拼写和中文<br>
+        • 从头到尾啃语法书，背规则<br>
+        • 只看不听，只听不说，哑巴英语<br>
+        • 一上来就看美剧，听不懂也硬扛<br>
+        • 学几天停几天，断断续续<br>
+        • 每个生词都查，追求完美理解</div>
+      <div class="good"><div class="ttl" style="color:var(--green);">✅ 高效学习者的做法</div>
+        • 每天10-15个新词，<b>在句子里学</b>，大脑需要上下文<br>
+        • 先模仿正确句子，<b>语法自然内化</b>，母语者也不懂语法<br>
+        • <b>听说读写轮换</b>，语言是技能不是知识<br>
+        • 选能懂70-80%的材料，<b>i+1难度</b>最有效<br>
+        • <b>每天最少15分钟</b>，连续性比时长重要100倍<br>
+        • 允许模糊理解，<b>先抓大意再精读</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LEVEL TEST ==================== -->
+<div id="pg-test" class="page">
+  <div class="card" id="test-intro-card">
+    <h2>📊 英语水平摸底测试</h2>
+    <p style="font-size:14px;color:var(--sub);line-height:1.8;">
+      本测试参考 <b>CEFR（欧洲共同语言参考标准）</b> 和多个主流词汇量评估方法设计。<br>
+      共 <b>50题</b>：40题词汇 + 10题语法，覆盖从A1（入门）到C1（高级）五个难度级别。<br>
+      预计用时：<b>15-20分钟</b>，测试完成后给出你的水平等级和个性化学习建议。
+    </p>
+    <button class="btn btn-p" onclick="startTest()" style="margin-top:10px;">🚀 开始测试</button>
+    <p id="test-result-msg" style="margin-top:10px;font-weight:600;display:none;"></p>
+  </div>
+
+  <div id="test-area" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="test-section-title">词汇测试 · 第1部分</h2>
+        <span id="test-progress" style="font-size:13px;color:var(--sub);">1/50</span>
+      </div>
+      <div class="pbar"><div class="pbar-fill blue" id="test-bar" style="width:0%"></div></div>
+      <div id="test-question"></div>
+      <div style="display:flex;gap:10px;justify-content:space-between;margin-top:14px;">
+        <button class="btn btn-o btn-sm" onclick="prevTQ()" id="tq-prev" style="display:none;">◀ 上一题</button>
+        <span></span>
+        <button class="btn btn-p btn-sm" onclick="nextTQ()" id="tq-next">下一题 ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MY PLAN ==================== -->
+<div id="pg-plan" class="page">
+  <div id="plan-content"></div>
+</div>
+
+<!-- ==================== DAILY LESSON ==================== -->
+<div id="pg-lesson" class="page">
+  <div id="lesson-content"></div>
+</div>
+
+<!-- ==================== VOCAB BOOK ==================== -->
+<div id="pg-vocab" class="page">
+  <div id="vocab-content"></div>
+</div>
+
+<!-- ==================== FLASHCARDS ==================== -->
+<div id="pg-flashcards" class="page">
+  <div class="card">
+    <h2>🃏 生存英语闪卡（50句）</h2>
+    <p style="font-size:12px;color:var(--sub);text-align:center;">点击卡片翻转 | ← → 翻页 | 空格翻转</p>
+    <div class="tabs" id="fc-tabs"></div>
+    <div class="fc-wrap" onclick="flipFC()"><div class="fc-card" id="fc-card">
+      <div class="fc-face fc-front"><div class="big" id="fc-cn"></div><div style="margin-top:6px;opacity:.7;font-size:12px;">点击翻转</div></div>
+      <div class="fc-face fc-back"><div class="big" id="fc-en"></div><div class="sm" id="fc-pron"></div><button class="spk-btn spk-btn-light" onclick="event.stopPropagation();speak(document.getElementById('fc-en').textContent,this)" title="朗读" style="margin-top:10px;">🔊</button></div>
+    </div></div>
+    <div class="fc-nav">
+      <button class="btn btn-o btn-sm" onclick="fcPrev()">◀</button>
+      <span style="font-size:13px;color:var(--sub);min-width:60px;text-align:center;" id="fc-num">1/50</span>
+      <button class="btn btn-o btn-sm" onclick="fcNext()">▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VIDEOS ==================== -->
+<div id="pg-videos" class="page">
+  <div id="video-content"></div>
+</div>
+
+<!-- ==================== TIMER ==================== -->
+<div id="pg-timer" class="page">
+  <div class="card" style="text-align:center;">
+    <h2>⏱️ 专注计时</h2>
+    <div class="tabs" style="justify-content:center;" id="tm-modes">
+      <button class="on" onclick="setTM(15,this)">⚡15分钟</button>
+      <button onclick="setTM(30,this)">🌤️30分钟</button>
+      <button onclick="setTM(60,this)">📖60分钟</button>
+      <button onclick="setTM(120,this)">🚀120分钟</button>
+    </div>
+    <div style="font-size:56px;font-weight:900;margin:10px 0;font-variant-numeric:tabular-nums;" id="tm-disp">15:00</div>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-p" id="tm-btn" onclick="toggleTM()">▶ 开始</button>
+      <button class="btn btn-o btn-sm" onclick="resetTM()">↺</button>
+    </div>
+    <p style="margin-top:8px;color:var(--sub);font-size:12px;" id="tm-status">选择时间，开始专注学习</p>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// LEVEL TEST DATA
+// ============================================================
+// 5 bands × 8 vocab + 10 grammar = 50 questions
+const testData = [
+  // --- Band 1: A1 (top 500 words) ---
+  {type:"vocab",band:"A1",word:"water",sentence:"I need a glass of _____.",opts:["茶","水","牛奶","果汁"],ans:1},
+  {type:"vocab",band:"A1",word:"happy",sentence:"She looks very _____ today.",opts:["伤心的","生气的","快乐的","疲惫的"],ans:2},
+  {type:"vocab",band:"A1",word:"important",sentence:"This meeting is very _____.",opts:["无聊的","重要的","困难的","简单的"],ans:1},
+  {type:"vocab",band:"A1",word:"begin",sentence:"Let's _____ the class now.",opts:["结束","开始","暂停","继续"],ans:1},
+  {type:"vocab",band:"A1",word:"different",sentence:"These two books are _____.",opts:["相同的","不同的","有趣的","昂贵的"],ans:1},
+  {type:"vocab",band:"A1",word:"beautiful",sentence:"The sunset is _____.",opts:["丑陋的","美丽的","吵闹的","安静的"],ans:1},
+  {type:"vocab",band:"A1",word:"together",sentence:"Let's go _____.",opts:["单独","一起","分开","回家"],ans:1},
+  {type:"vocab",band:"A1",word:"problem",sentence:"I have a _____ with my computer.",opts:["解决方案","问题","礼物","秘密"],ans:1},
+  // --- Band 2: A2 (500-1500) ---
+  {type:"vocab",band:"A2",word:"prepare",sentence:"I need to _____ for the exam.",opts:["准备","取消","参加","忘记"],ans:0},
+  {type:"vocab",band:"A2",word:"describe",sentence:"Can you _____ what happened?",opts:["描述","隐瞒","忽略","改变"],ans:0},
+  {type:"vocab",band:"A2",word:"continue",sentence:"Please _____ with your story.",opts:["停止","继续","开始","重复"],ans:1},
+  {type:"vocab",band:"A2",word:"opportunity",sentence:"This is a great _____.",opts:["问题","机会","困难","秘密"],ans:1},
+  {type:"vocab",band:"A2",word:"various",sentence:"There are _____ ways to solve this.",opts:["单一的","各种的","错误的","简单的"],ans:1},
+  {type:"vocab",band:"A2",word:"suggest",sentence:"I _____ we go now.",opts:["反对","建议","否认","忘记"],ans:1},
+  {type:"vocab",band:"A2",word:"receive",sentence:"Did you _____ my email?",opts:["发送","收到","删除","写"],ans:1},
+  {type:"vocab",band:"A2",word:"experience",sentence:"She has a lot of work _____.",opts:["经验","问题","时间","金钱"],ans:0},
+  // --- Band 3: B1 (1500-3000) ---
+  {type:"vocab",band:"B1",word:"sufficient",sentence:"We have _____ food for everyone.",opts:["足够的","过期的","美味的","廉价的"],ans:0},
+  {type:"vocab",band:"B1",word:"acquire",sentence:"It takes time to _____ new skills.",opts:["失去","获得","教授","忘记"],ans:1},
+  {type:"vocab",band:"B1",word:"elaborate",sentence:"Can you _____ on your plan?",opts:["简化","详细阐述","取消","忽略"],ans:1},
+  {type:"vocab",band:"B1",word:"accommodate",sentence:"The room can _____ 50 people.",opts:["排除","容纳","拒绝","要求"],ans:1},
+  {type:"vocab",band:"B1",word:"prominent",sentence:"He is a _____ figure in the industry.",opts:["突出的","无名的","普通的","年轻的"],ans:0},
+  {type:"vocab",band:"B1",word:"consequence",sentence:"Think about the _____ before you act.",opts:["奖励","后果","原因","好处"],ans:1},
+  {type:"vocab",band:"B1",word:"contribute",sentence:"Everyone should _____ to the team.",opts:["索取","贡献","退出","抱怨"],ans:1},
+  {type:"vocab",band:"B1",word:"demonstrate",sentence:"Let me _____ how it works.",opts:["掩饰","演示","猜测","隐藏"],ans:1},
+  // --- Band 4: B2 (3000-5000) ---
+  {type:"vocab",band:"B2",word:"ambiguous",sentence:"His answer was _____. I'm not sure what he meant.",opts:["清楚的","模棱两可的","简短的","有趣的"],ans:1},
+  {type:"vocab",band:"B2",word:"comprehensive",sentence:"This is a _____ report covering all aspects.",opts:["简短的","全面的","过时的","错误的"],ans:1},
+  {type:"vocab",band:"B2",word:"implement",sentence:"We need to _____ the new system.",opts:["拆除","实施","讨论","反对"],ans:1},
+  {type:"vocab",band:"B2",word:"phenomenon",sentence:"This is a common natural _____.",opts:["谎言","现象","发明","理论"],ans:1},
+  {type:"vocab",band:"B2",word:"sophisticated",sentence:"This is a very _____ machine.",opts:["简单的","复杂精密的","破旧的","危险的"],ans:1},
+  {type:"vocab",band:"B2",word:"inevitable",sentence:"Change is _____. It will happen anyway.",opts:["可避免的","不可能的","不可避免的","不必要的"],ans:2},
+  {type:"vocab",band:"B2",word:"reluctant",sentence:"He was _____ to speak in public.",opts:["渴望的","不情愿的","兴奋的","害怕的"],ans:1},
+  {type:"vocab",band:"B2",word:"substantial",sentence:"There is a _____ difference between them.",opts:["微小的","实质性的","表面的","临时的"],ans:1},
+  // --- Band 5: C1 (5000+) ---
+  {type:"vocab",band:"C1",word:"ubiquitous",sentence:"Smartphones have become _____ in modern life.",opts:["罕见的","无处不在的","过时的","昂贵的"],ans:1},
+  {type:"vocab",band:"C1",word:"paradigm",sentence:"This discovery represents a _____ shift.",opts:["范例/范式转变","微小的","临时的","表面的"],ans:0},
+  {type:"vocab",band:"C1",word:"ephemeral",sentence:"These flowers are _____. They bloom only for one day.",opts:["永久的","短暂的","美丽的","有毒的"],ans:1},
+  {type:"vocab",band:"C1",word:"ameliorate",sentence:"Efforts were made to _____ the living conditions.",opts:["恶化","改善","描述","忽略"],ans:1},
+  {type:"vocab",band:"C1",word:"meticulous",sentence:"She is _____ about keeping records.",opts:["粗心的","一丝不苟的","随意的","懒惰的"],ans:1},
+  {type:"vocab",band:"C1",word:"pragmatic",sentence:"We need a _____ approach, not just theory.",opts:["空想的","务实的","浪漫的","激进的"],ans:1},
+  {type:"vocab",band:"C1",word:"candid",sentence:"To be _____ with you, I don't like the plan.",opts:["委婉的","坦率的","虚假的","客气的"],ans:1},
+  {type:"vocab",band:"C1",word:"scrutiny",sentence:"The policy came under intense _____.",opts:["赞美","支持","审查/审视","忽略"],ans:2},
+  // --- Grammar questions ---
+  {type:"grammar",band:"A2",q:"She ___ to school every day.",opts:["go","goes","going","gone"],ans:1},
+  {type:"grammar",band:"A2",q:"I ___ a student when I was young.",opts:["am","was","were","be"],ans:1},
+  {type:"grammar",band:"A2",q:"There ___ two cats in the garden.",opts:["is","are","was","be"],ans:1},
+  {type:"grammar",band:"B1",q:"If I ___ rich, I would travel the world.",opts:["am","was","were","be"],ans:2},
+  {type:"grammar",band:"B1",q:"He asked me what I ___ doing.",opts:["am","was","were","have"],ans:1},
+  {type:"grammar",band:"B1",q:"The book ___ by J.K. Rowling.",opts:["wrote","was written","written","writing"],ans:1},
+  {type:"grammar",band:"B2",q:"She has been studying English ___ 2018.",opts:["for","since","in","during"],ans:1},
+  {type:"grammar",band:"B2",q:"Had I known earlier, I ___ come.",opts:["will","would","would have","had"],ans:2},
+  {type:"grammar",band:"B2",q:"Not only ___ late, he also forgot the documents.",opts:["he arrived","did he arrive","he did arrive","arrived he"],ans:1},
+  {type:"grammar",band:"C1",q:"Were it not for his help, I ___ failed.",opts:["will have","would have","had","have"],ans:1},
+];
+
+// ============================================================
+// LESSONS BY LEVEL
+// ============================================================
+const lessonsByLevel = {
+  A1: [
+    {day:"第1课",title:"自我介绍 Introducing Yourself",dialogue:[
+      ["A","Hi! What's your name?"],["B","My name is Li Ming. Nice to meet you."],
+      ["A","Nice to meet you too. Where are you from?"],["B","I'm from China. I live in Beijing."],
+      ["A","What do you do?"],["B","I'm a student. And you?"],["A","I work at a company."]],
+    vocab:[["What's your name?","你叫什么名字？"],["Nice to meet you","很高兴认识你"],["Where are you from?","你从哪里来？"],["I live in…","我住在……"],["What do you do?","你做什么工作？"],["student","学生"],["company","公司"],["And you?","你呢？"]],
+    grammar:{t:"be动词 am/is/are",d:"I用am，he/she/it用is，you/we/they用are。这是英语最基本的动词。",ex:"I am a student. ✅ &nbsp; He is from China. ✅ &nbsp; They are friends. ✅"},
+    quiz:[["填空：She ___ a teacher.",["am","is","are"],1],["填空：I ___ from Beijing.",["am","is","are"],0],["选择：",["I is happy.","I am happy.","I are happy."],1]],
+    reading:{en:"Hello! My name is Tom. I am from America. I am 25 years old. I am a teacher. I like my job very much. I have a dog. Its name is Buddy.",zh:"你好！我叫Tom。我来自美国。我25岁。我是一名老师。我非常喜欢我的工作。我有一只狗，名叫Buddy。"},
+    video:"https://search.bilibili.com/all?keyword=英语兔+be动词+零基础"
+    },
+    {day:"第2课",title:"问候与寒暄 Greetings",dialogue:[
+      ["A","Good morning! How are you?"],["B","I'm fine, thank you. And you?"],
+      ["A","I'm great! How is your family?"],["B","They are fine. Thanks for asking."],
+      ["A","Have a nice day!"],["B","You too! Goodbye!"]],
+    vocab:[["Good morning","早上好"],["How are you?","你好吗？"],["I'm fine","我很好"],["And you?","你呢？"],["family","家人"],["Have a nice day!","祝你有美好的一天！"],["You too!","你也是！"],["Goodbye","再见"]],
+    grammar:{t:"一般疑问句",d:"把be动词提到主语前面就变成问句。陈述：You are happy. → 疑问：Are you happy?",ex:"Are you a student? ✅ &nbsp; Is he your friend? ✅ &nbsp; Am I late? ✅"},
+    quiz:[["把句子变成问句：He is a teacher.",["Is he a teacher?","He is a teacher?","Are he a teacher?"],0],["回答：Are you from China? 是的。",["Yes, I am.","Yes, I are.","Yes, you are."],0]],
+    reading:{en:"Good morning! I am Lisa. I am from England. How are you today? I am very happy. The weather is nice. I like sunny days.",zh:"早上好！我是Lisa。我来自英国。你今天好吗？我非常开心。天气很好。我喜欢晴天。"},
+    video:"https://search.bilibili.com/all?keyword=英语+问候+自我介绍+零基础"
+    },
+    {day:"第3课",title:"点餐吃饭 Ordering Food",dialogue:[
+      ["Waiter","Good evening! Are you ready to order?"],["You","Not yet. Can I see the menu?"],
+      ["Waiter","Of course. Here you are."],["(later)",""],
+      ["Waiter","What would you like?"],["You","I'll have the chicken, please."],
+      ["Waiter","Anything to drink?"],["You","A glass of water. Thank you."],
+      ["Waiter","That will be $12.50."],["You","Here you go."]],
+    vocab:[["menu","菜单"],["Are you ready to order?","可以点菜了吗？"],["I'll have…","我要……"],["Anything to drink?","喝点什么？"],["a glass of water","一杯水"],["That will be…","一共……"],["Here you go","给你"],["chicken","鸡肉"]],
+    grammar:{t:"I'll have…  = I will have…",d:"点菜时最自然的说法。'll = will的缩写。比'I want'更礼貌。",ex:"I'll have the fish. ✅ &nbsp; I'll have a coffee. ✅"},
+    quiz:[["点菜时怎么说？",["I want chicken.","I'll have the chicken.","Give me chicken."],1],["'Anything to drink?' 回答：一杯水",["A water.","A glass of water, please.","Water glass."],1]],
+    reading:{en:"I am at a restaurant. The menu has many things. I order chicken and rice. My friend orders noodles. The food is delicious. After dinner, I say 'Check, please!'",zh:"我在一家餐厅。菜单上有很多东西。我点了鸡肉和米饭。我朋友点了面条。食物很好吃。吃完后我说\"买单！\""},
+    video:"https://search.bilibili.com/all?keyword=英语+餐厅点餐+场景对话+入门"
+    },
+    {day:"第4课",title:"问路指路 Asking Directions",dialogue:[
+      ["You","Excuse me, where is the nearest bus stop?"],["Man","Go straight for two blocks."],
+      ["You","Go straight… then?"],["Man","Then turn left at the bank."],
+      ["You","Turn left at the bank. Got it."],["Man","The bus stop is on your right."],
+      ["You","Thank you so much!"],["Man","No problem!"]],
+    vocab:[["Excuse me","打扰一下"],["Where is…?","……在哪儿？"],["nearest","最近的"],["Go straight","直走"],["Turn left/right","左转/右转"],["block","街区"],["on your right","在你右边"],["Got it","明白了"]],
+    grammar:{t:"There be 句型",d:"「某处有某物」用There is/are开头。is接单数，are接复数。",ex:"There is a bank nearby. ✅ &nbsp; There are two bus stops. ✅"},
+    quiz:[["填空：___ a hospital near here.",["There is","It is","This is"],0],["「直走然后左转」",["Go straight then turn left.","Walk then left.","Go and left."],0]],
+    reading:{en:"Excuse me, where is the museum? Go straight. Turn right at the park. The museum is on your left. It is a big white building. You can't miss it.",zh:"请问，博物馆怎么走？直走。在公园右转。博物馆在你左边。是一栋大的白色建筑。你不会错过的。"},
+    video:"https://search.bilibili.com/all?keyword=英语+问路+指路+入门"
+    },
+    {day:"第5课",title:"购物买东西 Shopping",dialogue:[
+      ["Seller","Hi! Can I help you?"],["You","I'm just looking, thanks."],
+      ["(later)",""],["You","How much is this T-shirt?"],
+      ["Seller","It's $19.99."],["You","OK. I'll take it."],
+      ["Seller","Cash or card?"],["You","Card, please."]],
+    vocab:[["Can I help you?","需要帮忙吗？"],["I'm just looking","我只是看看"],["How much is this?","这个多少钱？"],["I'll take it","我买了"],["Cash or card?","现金还是刷卡？"],["expensive","贵的"],["cheap","便宜的"],["size","尺码"]],
+    grammar:{t:"How much…? 问价格",d:"How much + is/are + 物品？最常用的问价格句型。",ex:"How much is this bag? ✅ &nbsp; How much are these shoes? ✅"},
+    quiz:[["问价格：这个多少钱？",["How many is this?","How much is this?","What price?"],1],["'I'll take it' = ?",["我拿走","我买了","我看看"],1]],
+    reading:{en:"I go shopping today. I need a new jacket. I see a nice one. It is $35. That is a little expensive. I ask for a discount. The seller gives me 10% off. I buy it!",zh:"我今天去购物。我需要一件新夹克。我看到一件不错的。35美元。有点贵。我要求打折。卖家给我打了9折。我买了！"},
+    video:"https://search.bilibili.com/all?keyword=Real麦克老师+购物+英语"
+    },
+    {day:"第6课",title:"日常聊天 Making Conversation",dialogue:[
+      ["Tom","Hi! I'm Tom. I don't think we've met."],["You","Nice to meet you. I'm [name]."],
+      ["Tom","So, what do you do in your free time?"],["You","I like watching movies and listening to music."],
+      ["Tom","Oh really? What kind of movies?"],["You","I like action movies. You?"],
+      ["Tom","I'm into sports, especially football."],["You","Cool! Do you play?"],["Tom","Yeah, every weekend."]],
+    vocab:[["I don't think we've met","我们好像没见过"],["free time","空闲时间"],["I like…","我喜欢……"],["What kind of…?","什么类型的……？"],["I'm into…","我很喜欢……"],["especially","尤其是"],["every weekend","每个周末"],["Cool!","太酷了！"]],
+    grammar:{t:"一般现在时 vs 现在进行时",d:"经常做的事→一般现在时（I play…）。正在做的事→be+doing（I am playing…）。",ex:"I watch movies. (经常) &nbsp; I am watching a movie. (正在)"},
+    quiz:[["\"我正在看电影\"用英语怎么说？",["I watch a movie.","I am watching a movie.","I watching movie."],1],["'I'm into sports' = ?",["我进入运动了","我很喜欢运动","我在运动"],1]],
+    reading:{en:"In my free time, I like to read books. My friend John likes to play basketball. We sometimes play together on weekends. I also like listening to music. My favorite singer is Taylor Swift.",zh:"空闲时间，我喜欢读书。我朋友John喜欢打篮球。我们有时周末一起打。我也喜欢听音乐。我最喜欢的歌手是Taylor Swift。"},
+    video:"https://search.bilibili.com/all?keyword=Real麦克老师+日常英语+聊天"
+    },
+    {day:"第7课",title:"周复习 Review",dialogue:[
+      ["📝","本周复习：不学新课，巩固前6天的内容！"],
+      ["","① 快速过一遍所有对话，看能不能读出来"],
+      ["","② 打开闪卡，把本周场景的卡片过一遍"],
+      ["","③ 语法练习前6个点各做一题"],
+      ["","④ 去B站看一段本周主题的英语视频"],
+      ["","⑤ 用手机录一段英语，说说这周学了什么"]],
+    vocab:[["review","复习"],["practice","练习"],["progress","进步"],["recording","录音"]],
+    grammar:{t:"复习周",d:"本周学了：be动词、疑问句、I'll have…、There be…、How much…、一般现在时vs进行时。6个核心语法点。",ex:"语言学习贵在坚持！复习比学新课更重要 🔄"},
+    quiz:[["本周学了几个核心语法点？",["3个","6个","10个"],1],["'There is'后面接什么？",["单数名词","复数名词","动词"],0]],
+    reading:{en:"This week I learned many things. I can introduce myself in English. I can order food. I can ask for directions. I can go shopping. I can make small talk. I feel great!",zh:"这周我学了很多东西。我能用英语自我介绍了。我能点餐了。我能问路了。我能购物了。我能闲聊了。我感觉很棒！"},
+    video:"https://search.bilibili.com/all?keyword=英语+初级+综合复习"
+    },
+  ],
+  A2: [
+    // A2 lessons - a bit more complex
+    {day:"第1课",title:"日常生活 Daily Routine",dialogue:[
+      ["A","What time do you usually get up?"],["B","I usually get up at 7 o'clock."],
+      ["A","That's early! What do you do after that?"],["B","First, I take a shower. Then I have breakfast."],
+      ["A","How do you go to work?"],["B","I take the subway. It takes about 30 minutes."],
+      ["A","What time do you finish work?"],["B","I finish at 6 p.m. Then I go to the gym."],
+      ["A","Wow, you have a busy day!"],["B","Yeah, but I like my routine."]],
+    vocab:[["usually","通常"],["get up","起床"],["take a shower","洗澡"],["have breakfast","吃早餐"],["take the subway","坐地铁"],["finish work","下班"],["go to the gym","去健身房"],["routine","日常习惯"]],
+    grammar:{t:"一般现在时（第三人称单数）",d:"he/she/it 做主语时，动词要加 -s 或 -es。I get up → He gets up。",ex:"She goes to work at 8. ✅ &nbsp; He takes the bus. ✅"},
+    quiz:[["填空：He ___ (get) up at 7.",["get","gets","getting"],1],["填空：She ___ (go) to work by car.",["go","gos","goes"],2],["填空：They ___ (like) coffee.",["likes","like","liking"],1]],
+    reading:{en:"My name is David. I am an office worker. I usually get up at 6:30 in the morning. I take a quick shower and have a simple breakfast — usually bread and milk. I leave home at 7:15 and take the bus to work. It takes 40 minutes. I start work at 8:30 and finish at 5:30. In the evening, I sometimes cook dinner and watch TV. I go to bed around 11 p.m.",zh:"我叫David。我是一名上班族。我通常早上6:30起床。快速冲个澡，吃简单的早餐——通常面包和牛奶。7:15出门坐公交上班，花40分钟。8:30开始工作，5:30下班。晚上有时做饭、看电视。大约11点睡觉。"},
+    video:"https://search.bilibili.com/all?keyword=英语+日常生活+口语+A2"
+    },
+    {day:"第2课",title:"谈论过去 Talking About the Past",dialogue:[
+      ["A","How was your weekend?"],["B","It was great! I went to the beach."],
+      ["A","That sounds fun! Who did you go with?"],["B","I went with my family. We had a picnic there."],
+      ["A","What did you eat?"],["B","We ate sandwiches and fruit. The weather was perfect."],
+      ["A","Did you swim?"],["B","No, the water was too cold. But we played volleyball."]],
+    vocab:[["How was…?","……怎么样？"],["went (go)","去（过去式）"],["had (have)","有/吃（过去式）"],["ate (eat)","吃（过去式）"],["swim - swam","游泳（过去式）"],["weather","天气"],["picnic","野餐"],["volleyball","排球"]],
+    grammar:{t:"一般过去时",d:"规则动词加-ed：play→played。不规则动词需记忆：go→went, have→had, eat→ate, see→saw, do→did。",ex:"I went to the park yesterday. ✅ &nbsp; She watched a movie. ✅"},
+    quiz:[["填空：Yesterday I ___ (go) to the mall.",["go","went","goed"],1],["填空：She ___ (have) a great time.",["haves","had","haved"],1],["填空：They ___ (play) soccer last Sunday.",["played","play","plays"],0]],
+    reading:{en:"Last weekend, I visited my grandparents. They live in the countryside. I took the train there. It was a 2-hour ride. My grandmother cooked a big meal for me. We talked about old times. My grandfather told me stories about when he was young. It was a wonderful day. I felt so happy.",zh:"上周末我去看望了祖父母。他们住在乡下。我坐火车去的，2小时车程。奶奶给我做了一大桌菜。我们聊了过去的事。爷爷给我讲了他年轻时的故事。那是美好的一天。我感觉非常开心。"},
+    video:"https://search.bilibili.com/all?keyword=英语+一般过去时+零基础讲解"
+    },
+    {day:"第3课",title:"制定计划 Making Plans",dialogue:[
+      ["A","Do you have any plans for the weekend?"],["B","Not yet. What about you?"],
+      ["A","I'm going to see a movie on Saturday. Want to join?"],["B","Sure! What movie are you going to watch?"],
+      ["A","The new action movie. It starts at 7 p.m."],["B","Sounds good. Where shall we meet?"],
+      ["A","Let's meet at the cinema at 6:30."],["B","Great! I'll be there."]],
+    vocab:[["plans","计划"],["What about you?","你呢？"],["I'm going to…","我打算……"],["join","加入/一起"],["starts at","几点开始"],["shall","应该/可以（提建议）"],["Let's meet at…","我们在……碰面"],["I'll be there","我会到的"]],
+    grammar:{t:"一般将来时 will / be going to",d:"will偏向临时决定，be going to偏向计划好的事。口语中going to常读作gonna（但写作时不写gonna）。",ex:"I will call you later. ✅ &nbsp; I'm going to travel next month. ✅"},
+    quiz:[["填空：I ___ visit my friend tomorrow.",["will","going to","am"],0],["填空：She ___ going to study abroad.",["will","is","are"],1],["填空：Look at the clouds! It ___ rain.",["will","is going to","going to"],1]],
+    reading:{en:"Next month, I am going to take a trip to Shanghai. I will stay there for 5 days. I am going to visit the Bund and some museums. I will also try some local food. I heard the soup dumplings are amazing. I'm really looking forward to this trip!",zh:"下个月我打算去上海旅行。我会待5天。我打算去外滩和一些博物馆。我也会尝尝当地美食。听说小笼包特别好吃。我非常期待这次旅行！"},
+    video:"https://search.bilibili.com/all?keyword=英语+一般将来时+will+going+to"
+    },
+    {day:"第4课",title:"描述人物 Describing People",dialogue:[
+      ["A","Who is that tall man over there?"],["B","That's my brother, John."],
+      ["A","He's very tall! How tall is he?"],["B","He's about 185 cm. He used to play basketball."],
+      ["A","He looks friendly. What does he do?"],["B","He's a doctor. He works at the city hospital."],
+      ["A","That's impressive! Is he married?"],["B","Yes, he got married last year. His wife is a teacher."]],
+    vocab:[["tall/short","高的/矮的"],["over there","那边"],["How tall…?","多高？"],["used to…","过去常常……"],["friendly","友善的"],["impressive","令人印象深刻的"],["got married","结婚了"],["wife/husband","妻子/丈夫"]],
+    grammar:{t:"形容词和比较级",d:"短形容词加-er构成比较级：tall→taller, big→bigger。长形容词用more：more beautiful, more interesting。最高级加-est或most。",ex:"He is taller than me. ✅ &nbsp; This is more interesting. ✅ &nbsp; She is the tallest. ✅"},
+    quiz:[["填空：She is ___ (tall) than her sister.",["taller","more tall","tallest"],0],["填空：This book is ___ (interesting) than that one.",["interestinger","more interesting","most interesting"],1],["填空：He is the ___ (good) player on the team.",["good","better","best"],2]],
+    reading:{en:"My best friend is Sarah. She is 28 years old. She has long brown hair and green eyes. She is taller than me — about 170 cm. She is very kind and always helps others. She works as a graphic designer. In her free time, she likes painting and hiking. She is one of the most creative people I know.",zh:"我最好的朋友叫Sarah。她28岁。她有一头棕色长发和绿色的眼睛。她比我高——大约170cm。她非常善良，总是帮助别人。她是一名平面设计师。空闲时间她喜欢画画和徒步。她是我认识的最有创造力的人之一。"},
+    video:"https://search.bilibili.com/all?keyword=英语+形容词+比较级+描述人物"
+    },
+    {day:"第5课",title:"打电话 Phone Calls",dialogue:[
+      ["A","Hello, this is Mike speaking. May I speak to Lisa?"],["B","Hi Mike, this is Lisa."],
+      ["A","Oh, hi Lisa! I'm calling about the meeting tomorrow."],["B","Yes, what time is it again?"],
+      ["A","It's at 3 p.m. in Room 204."],["B","Got it. Is there anything I need to prepare?"],
+      ["A","Just bring the report. And could you send me the data by email?"],["B","Sure, I'll send it right away."],["A","Thanks! See you tomorrow."],["B","See you. Bye!"]],
+    vocab:[["This is … speaking","我是……（电话用语）"],["May I speak to…?","请问……在吗？"],["I'm calling about…","我打电话是关于……"],["Got it","明白了"],["prepare","准备"],["report","报告"],["right away","马上"],["See you","再见"]],
+    grammar:{t:"情态动词 can/could/may",d:"can表示能力/可能性，could表示更委婉的请求，may表示更正式的允许。",ex:"Can I help you? ✅ &nbsp; Could you send me the file? ✅ (更礼貌)"},
+    quiz:[["填空：___ I speak to Mr. Wang? (电话礼貌用语)",["Can","May","Do"],1],["填空：___ you please help me? (礼貌请求)",["Can","Could","Must"],1],["填空：I ___ swim very well. (能力)",["can","may","must"],0]],
+    reading:{en:"Yesterday I called my colleague about a project. I said, 'Hello, this is David speaking. May I speak to Emily?' She answered and we discussed the project details. She told me she would finish the report by Friday. I asked her to send me the files by email. She said she would do it immediately. Phone calls in English used to make me nervous, but now I feel more confident.",zh:"昨天我给同事打电话讨论一个项目。我说\"你好，我是David。请问Emily在吗？\"她接了电话，我们讨论了项目细节。她告诉我周五前完成报告。我让她把文件邮件发给我。她说马上发。以前用英语打电话会让我紧张，但现在我觉得更自信了。"},
+    video:"https://search.bilibili.com/all?keyword=英语+打电话+商务口语+初级"
+    },
+    {day:"第6课",title:"健康与看医生 Health & Doctor",dialogue:[
+      ["Doctor","What seems to be the problem?"],["You","I have a headache and I feel very tired."],
+      ["Doctor","How long have you had these symptoms?"],["You","For about three days."],
+      ["Doctor","Do you have a fever?"],["You","I'm not sure. I didn't check."],
+      ["Doctor","Let me take your temperature… 37.8°C. You have a slight fever."],["You","Is it serious?"],
+      ["Doctor","It's probably just a cold. You should rest and drink lots of water."],["You","Do I need any medicine?"],
+      ["Doctor","I'll prescribe something for the headache. Get well soon!"]],
+    vocab:[["What seems to be the problem?","怎么不舒服？"],["headache","头痛"],["fever","发烧"],["symptoms","症状"],["temperature","体温"],["serious","严重的"],["rest","休息"],["prescribe","开药方"]],
+    grammar:{t:"现在完成时 have/has + 过去分词",d:"表示「已经……了」，强调对现在的影响。结构：have/has + done。",ex:"I have finished my work. ✅ &nbsp; She has gone home. ✅ &nbsp; How long have you been here? ✅"},
+    quiz:[["填空：I ___ finished my homework.",["has","have","am"],1],["填空：She ___ been to Beijing twice.",["have","has","is"],1],["填空：How long ___ you lived here?",["has","have","are"],1]],
+    reading:{en:"Last week I caught a bad cold. I had a sore throat and a runny nose. I felt very weak, so I went to see a doctor. The doctor checked my throat and took my temperature. He said it was just a common cold, not the flu. He told me to rest for a few days, drink warm water, and avoid cold food. He prescribed some medicine. After three days, I felt much better.",zh:"上周我得了重感冒。我喉咙痛、流鼻涕。我感觉很虚弱，所以去看了医生。医生检查了我的喉咙，量了体温。他说只是普通感冒，不是流感。他让我休息几天，喝温水，避免冷食。他开了一些药。三天后我感觉好多了。"},
+    video:"https://search.bilibili.com/all?keyword=英语+看医生+健康+场景对话"
+    },
+    {day:"第7课",title:"周复习 Review",dialogue:[
+      ["📝","本周复习：日常生活、过去时、计划未来、描述人物、电话、健康"],
+      ["","① 快速过一遍所有对话，尝试不看文本说出来"],
+      ["","② 默写本周的8个不规则动词过去式"],
+      ["","③ 用比较级描述你的两个朋友"],
+      ["","④ 模拟打一个英文电话（可以找AI练习）"],
+      ["","⑤ 用英文写一篇100词的周记"]],
+    vocab:[["review","复习"],["irregular verbs","不规则动词"],["compare","比较"],["simulate","模拟"],["journal","日记"]],
+    grammar:{t:"本周重点复习",d:"一般过去时（不规则动词）、将来时（will/going to）、比较级、情态动词、现在完成时入门。",ex:"本周是不规则动词的大关：go→went, have→had, eat→ate, see→saw, do→did, get→got, take→took, buy→bought"},
+    quiz:[["'go'的过去式是？",["goed","went","gone"],1],["'buy'的过去式是？",["buyed","bought","brought"],1],["用比较级：My house is ___ (big) than yours.",["bigger","more big","biggest"],0]],
+    reading:{en:"",zh:""},
+    video:"https://search.bilibili.com/all?keyword=英语+A2+综合复习+初级"
+    },
+  ],
+  B1: [
+    {day:"第1课",title:"工作与职业 Work & Career",dialogue:[
+      ["A","What do you do for a living?"],["B","I'm a software engineer at a tech company."],
+      ["A","That sounds interesting! How long have you been working there?"],["B","About three years now. I joined right after graduation."],
+      ["A","What does your job involve exactly?"],["B","Mostly coding and debugging. I also attend a lot of meetings."],
+      ["A","Do you enjoy it?"],["B","Most of the time, yes. It can be stressful, but it's rewarding."]],
+    vocab:[["for a living","以……为生/谋生"],["software engineer","软件工程师"],["graduation","毕业"],["involve","涉及/包含"],["debugging","调试/排错"],["stressful","有压力的"],["rewarding","有回报的/值得的"],["attend meetings","参加会议"]],
+    grammar:{t:"现在完成时 进阶",d:"现在完成时用于：① 持续到现在的状态（have been working for 3 years）② 经历（have been to Paris）③ 已完成但对现在有影响（have finished）。",ex:"I have worked here since 2020. ✅ &nbsp; She has never been abroad. ✅"},
+    quiz:[["填空：I ___ (work) here since 2022.",["have worked","worked","am working"],0],["填空：She ___ never ___ (be) to Japan.",["has…been","have…been","is…been"],0],["用 for 还是 since？I've known her ___ 2015.",["for","since","from"],1]],
+    reading:{en:"I have been working in the IT industry for over five years. I started as a junior developer and gradually moved up to a senior position. My daily work involves writing code, reviewing other people's code, and mentoring new team members. The most challenging part is keeping up with new technologies, as the field changes so rapidly. However, I find it incredibly satisfying when I solve a difficult problem or when a project I worked on launches successfully.",zh:"我在IT行业已经工作了五年多。我从初级开发做起，逐步升到高级职位。我的日常工作包括写代码、审查他人的代码、以及指导新团队成员。最具挑战的部分是跟上新技术，因为这个领域变化太快了。不过，当我解决了一个难题或者参与的项目成功上线时，我感到无比满足。"},
+    video:"https://search.bilibili.com/all?keyword=英语+工作+职场口语+B1"
+    },
+    {day:"第2课",title:"旅行经历 Travel Experiences",dialogue:[
+      ["A","Have you ever been to Europe?"],["B","Yes, I went to Italy and France last summer."],
+      ["A","That's amazing! Which city impressed you the most?"],["B","Rome, definitely. The history there is incredible."],
+      ["A","I've always wanted to go there. Any tips?"],["B","Book tickets in advance and avoid peak season. Oh, and learn a few Italian phrases — locals appreciate it."],
+      ["A","How was the food?"],["B","Honestly, the best pasta I've ever had!"]],
+    vocab:[["Have you ever been to…?","你去过……吗？"],["impress","给……留下深刻印象"],["definitely","肯定地/毫无疑问"],["incredible","难以置信的/极好的"],["in advance","提前"],["avoid","避开"],["appreciate","欣赏/感激"],["honestly","老实说"]],
+    grammar:{t:"现在完成时 vs 一般过去时",d:"现在完成时强调经历/对现在的影响（Have you ever been…?），一般过去时强调过去的具体时间/地点（I went last summer）。",ex:"I have been to Paris. (经历) &nbsp; I went to Paris last year. (具体时间)"},
+    quiz:[["填空：I ___ to London three times. (经历)",["have been","went","go"],0],["填空：I ___ to London last month. (具体时间)",["have been","went","go"],1],["哪个是正确的？",["I have seen him yesterday.","I saw him yesterday.","I have saw him yesterday."],1]],
+    reading:{en:"Traveling has always been my passion. I have visited over 15 countries so far. My most memorable trip was to Japan two years ago. I spent two weeks exploring Tokyo, Kyoto, and Osaka. I was amazed by how clean and organized everything was. The food was extraordinary — I tried sushi, ramen, and many street foods. One thing that stood out to me was how polite everyone was. I have been recommending Japan to all my friends ever since.",zh:"旅行一直是我的热情所在。到目前为止我已经去过15个国家。最难忘的是两年前去日本。我花了两周探索东京、京都和大坂。我对一切都如此干净有序感到惊叹。食物也非常棒——我尝了寿司、拉面和很多街头小吃。让我印象最深的是每个人都那么有礼貌。从那以后我一直向所有朋友推荐日本。"},
+    video:"https://search.bilibili.com/all?keyword=英语+旅行经历+口语+B1"
+    },
+    {day:"第3课",title:"表达观点 Giving Opinions",dialogue:[
+      ["A","What do you think about remote work?"],["B","In my opinion, it has both advantages and disadvantages."],
+      ["A","Can you elaborate?"],["B","On one hand, it saves commuting time and offers flexibility. On the other hand, it can feel isolating."],
+      ["A","I see your point. Personally, I prefer a hybrid model."],["B","That makes sense. The best solution probably depends on the person."],
+      ["A","Exactly. There's no one-size-fits-all approach."]],
+    vocab:[["In my opinion","在我看来"],["advantages and disadvantages","优点和缺点"],["elaborate","详细说明"],["On one hand…on the other hand…","一方面……另一方面……"],["isolating","孤立的/让人感到孤独的"],["I see your point","我理解你的观点"],["hybrid","混合的"],["one-size-fits-all","一刀切的/通用的"]],
+    grammar:{t:"连接词让表达更流畅",d:"用连接词让口语更有层次：In my opinion（观点）, On one hand… on the other hand（对比）, However（转折）, Therefore（因此）, For example（举例）。",ex:"I like coffee. However, I try not to drink too much. &nbsp; He works hard. Therefore, he succeeds."},
+    quiz:[["填空：___ my opinion, this is a good idea.",["On","In","At"],1],["填空：I like tea. ___, I also enjoy coffee.",["Therefore","However","Because"],1],["填空：He studied hard. ___, he passed the exam.",["However","Therefore","But"],1]],
+    reading:{en:"In my opinion, learning a language is not just about memorizing words and grammar rules. It's about understanding a different culture and way of thinking. On one hand, you need discipline and regular practice. On the other hand, you should also make it enjoyable — watch movies, listen to music, or talk to native speakers. Some people argue that you need to live abroad to become fluent. However, I believe that with today's technology, you can create an immersive environment at home. Therefore, the key is consistency and finding methods that work for you personally.",zh:"在我看来，学一门语言不仅仅是记单词和语法规则，更是了解一种不同的文化和思维方式。一方面你需要自律和规律练习，另一方面你也应该让它变得有趣——看电影、听音乐、或者和母语者聊天。有些人认为必须出国才能说流利，但我觉得以今天的技术完全可以在家创造沉浸式环境。因此，关键是坚持和找到适合你个人的方法。"},
+    video:"https://search.bilibili.com/all?keyword=英语+表达观点+discussion+B1"
+    },
+    {day:"第4课",title:"讲故事 Telling Stories",dialogue:[
+      ["A","Did I ever tell you about the time I got lost in Tokyo?"],["B","No! What happened?"],
+      ["A","Well, I was looking for a famous ramen shop, but my phone died."],["B","Oh no. What did you do?"],
+      ["A","I tried to ask for directions, but my Japanese was terrible. I ended up wandering for two hours!"],["B","How did you finally find it?"],
+      ["A","A kind old man noticed I looked lost. He didn't speak English, but he actually walked me there!"],["B","That's such a heartwarming story!"]],
+    vocab:[["Did I ever tell you about…?","我跟你说过……吗？"],["got lost","迷路了"],["What happened?","发生了什么？"],["end up doing","最终/结果是……"],["wander","徘徊/闲逛"],["notice","注意到"],["actually","竟然/实际上"],["heartwarming","暖心的"]],
+    grammar:{t:"叙事时态：过去进行时",d:"讲故事时常用：过去进行时（was/were + doing）描述背景/正在发生的事，一般过去时描述主要动作。",ex:"I was walking down the street when I saw an old friend. (背景=was walking, 主要动作=saw)"},
+    quiz:[["填空：I ___ (walk) home when it started to rain.",["walked","was walking","have walked"],1],["填空：While she ___ (cook), the phone rang.",["cooked","was cooking","has cooked"],1],["填空：He ___ (fall) asleep while he was reading.",["fell","was falling","fallen"],0]],
+    reading:{en:"Let me tell you about a funny experience I had last year. I was traveling in Thailand and decided to try a local street food stall. The menu was entirely in Thai, so I just pointed at something that looked interesting. The vendor smiled and nodded, and a few minutes later, he handed me a bowl of something very spicy. I mean, incredibly spicy! My face turned red, and I was sweating like crazy. The vendor and his friends couldn't stop laughing. I ended up drinking three bottles of water. It was embarrassing at the time, but now it makes me laugh every time I think about it.",zh:"跟你说一件我去年发生的趣事。我在泰国旅行时，决定尝试一个当地的路边摊。菜单全是泰文，所以我就随便指了一个看起来有趣的。摊主笑着点了点头，几分钟后端给我一碗非常辣的东西。我的脸红了，汗如雨下。摊主和他的朋友们笑得停不下来。我最终喝了三瓶水。当时很尴尬，但现在每次想起来都觉得好笑。"},
+    video:"https://search.bilibili.com/all?keyword=英语+讲故事+narrative+B1"
+    },
+    {day:"第5课",title:"面试英语 Job Interview",dialogue:[
+      ["A","Tell me about yourself."],["B","I graduated from university with a degree in marketing. For the past two years, I've been working at XYZ Company, where I managed social media campaigns."],
+      ["A","What would you say is your greatest strength?"],["B","I'd say I'm very adaptable. In my last job, I had to learn three new tools in my first month, and I handled it well."],
+      ["A","And what about a weakness?"],["B","I sometimes take on too much work because I want to help everyone. I'm learning to set better boundaries."],
+      ["A","Where do you see yourself in five years?"],["B","I hope to grow into a leadership role and mentor junior team members."]],
+    vocab:[["degree","学位"],["manage","管理"],["campaign","活动/广告活动"],["greatest strength","最大的优势"],["adaptable","适应力强的"],["take on","承担"],["boundaries","界限"],["mentor","指导/带新人"]],
+    grammar:{t:"间接引语 Reported Speech",d:"转述别人的话时：① 时态往后退一步（She said she was tired.）② 人称和代词要调整（He said he would come.）",ex:"She said, \"I am happy.\" → She said she was happy. &nbsp; He said, \"I will call you.\" → He said he would call me."},
+    quiz:[["转述：\"I am tired.\" → She said she ___ tired.",["is","was","has been"],1],["转述：\"I will come tomorrow.\" → He said he ___ come the next day.",["will","would","is going to"],1],["转述：\"Can you help me?\" → She asked if I ___ help her.",["can","could","will"],1]],
+    reading:{en:"Last month I had a job interview at a multinational company. I prepared for it carefully — I researched the company's history and values, practiced common interview questions, and prepared a few questions to ask them. The interview was conducted in English, which made me nervous at first. However, after the first few minutes, I relaxed and was able to express myself clearly. I highlighted my experience managing projects and gave specific examples of challenges I had overcome. A week later, I received the offer letter. All the preparation had paid off.",zh:"上个月我去一家跨国公司面试。我认真准备了——研究了公司的历史和价值理念，练习了常见的面试问题，还准备了几个问他们的问题。面试是用英语进行的，起初让我很紧张。不过几分钟后我就放松了，能够清晰地表达自己。我重点介绍了自己管理项目的经验，并给出了克服挑战的具体例子。一周后我收到了录用通知书。所有的准备都得到了回报。"},
+    video:"https://search.bilibili.com/all?keyword=英语+面试+求职口语+B1"
+    },
+    {day:"第6课",title:"讨论新闻时事 Discussing News",dialogue:[
+      ["A","Did you read the news about the climate report?"],["B","Yes, it's quite alarming. The temperature is rising faster than predicted."],
+      ["A","I know. It feels like we're not doing enough to address it."],["B","I agree. On a positive note, renewable energy is becoming more affordable."],
+      ["A","That's true. Solar panels, for instance, are much cheaper than they were a decade ago."],["B","Exactly. I think individual actions matter, but government policies are the real game-changer."]],
+    vocab:[["climate","气候"],["alarming","令人担忧的"],["predict","预测"],["address (v.)","处理/应对"],["renewable energy","可再生能源"],["affordable","负担得起的"],["solar panels","太阳能板"],["game-changer","改变游戏规则的事物"]],
+    grammar:{t:"被动语态 Passive Voice",d:"当「动作的承受者」比「动作的执行者」更重要时用被动语态。结构：be + 过去分词。",ex:"The report was published yesterday. ✅ &nbsp; English is spoken worldwide. ✅"},
+    quiz:[["填空：The book ___ (write) in 1998.",["wrote","was written","written"],1],["填空：English ___ (speak) in many countries.",["speaks","is spoken","spoken"],1],["填空：The window ___ (break) by the storm.",["broke","was broken","broken"],1]],
+    reading:{en:"According to a recent report, global temperatures have risen by 1.2 degrees Celsius since pre-industrial times. Scientists warn that if this trend continues, we will face more extreme weather events, rising sea levels, and food shortages. However, there is some good news. Renewable energy sources like solar and wind power are now cheaper than fossil fuels in many parts of the world. Electric vehicles are becoming more popular. Many countries have announced plans to become carbon-neutral by 2050. Whether these goals can be achieved remains to be seen, but the direction is encouraging.",zh:"根据最近的一份报告，自工业化前以来全球气温已上升1.2摄氏度。科学家警告说，如果这种趋势继续下去，我们将面临更多的极端天气、海平面上升和粮食短缺。不过也有一些好消息。在世界许多地方，太阳能和风能等可再生能源已经比化石燃料更便宜。电动车越来越受欢迎。许多国家已宣布到2050年实现碳中和的计划。这些目标能否实现还有待观察，但方向令人鼓舞。"},
+    video:"https://search.bilibili.com/all?keyword=英语+新闻+时事讨论+B1"
+    },
+    {day:"第7课",title:"周复习 Review",dialogue:[
+      ["📝","本周复习：职场、旅行、观点表达、讲故事、面试、新闻"],
+      ["","① 用现在完成时写3句关于你工作/学习的经历"],
+      ["","② 复述一个你经历过的有趣故事（录音）"],
+      ["","③ 练习转述：告诉朋友你今天听到的一个消息"],
+      ["","④ 用至少3个连接词写一段关于远程办公的看法"],
+      ["","⑤ 看一则BBC或VOA的英文新闻，试着用自己的话总结"]],
+    vocab:[["summarize","总结"],["paraphrase","改写/转述"],["headline","标题"],["broadcast","广播/播报"],["articulate","清晰地表达","She can articulate complex ideas clearly.","她能清晰地表达复杂的思想。"]],
+    grammar:{t:"B1阶段综合复习",d:"现在完成时（经历&持续）、过去进行时（背景描述）、间接引语（转述）、被动语态（be+done）、连接词（逻辑表达）。",ex:"这周是从「会英语」到「用英语」的关键跃升！坚持练习输出（说和写），不要只输入（听和读）。"},
+    quiz:[["用现在完成时：I ___ (live) here for 5 years.",["lived","have lived","am living"],1],["转述：He said, \"I am tired.\" → He said he ___ tired.",["is","was","had been"],1],["被动：The letter ___ (send) yesterday.",["sent","was sent","is sent"],1]],
+    reading:{en:"",zh:""},
+    video:"https://search.bilibili.com/all?keyword=英语+B1+综合复习+中级"
+    },
+  ],
+  B2: [
+    {day:"week1-1",title:"深度讨论与辩论 Deep Discussions",dialogue:[["A","What's your take on the four-day workweek?"],["B","I'm skeptical. Appealing in theory, but I doubt it works across all industries."],["A","Fair point. But companies that tried it report higher productivity and better retention."],["B","That may hold for tech, but can you imagine a hospital on a four-day schedule?"],["A","I see where you're coming from. Maybe a flexible model beats a blanket policy."],["B","Exactly. The conversation should shift to 'flexible arrangements' more broadly."]],vocab:[["What's your take on...?","你怎么看?","What's your take on the new policy?","你对新政策怎么看？"],["skeptical","怀疑的","I'm skeptical about his claims.","我对他的说法持怀疑态度。"],["appealing in theory","理论上吸引人","The plan is appealing in theory, but hard to execute.","这个计划理论上很吸引人，但难以执行。"],["blanket policy","一刀切政策","A blanket policy won't work for all departments.","一刀切政策不适用于所有部门。"],["shift the conversation","转换焦点","Let's shift the conversation to solutions.","咱们把讨论转到解决方案上吧。"],["retention","留任率","The company improved employee retention by 25%.","公司将员工留任率提高了25%。"],["I see where you're coming from","我理解你的立场","I see where you're coming from, but I disagree.","我理解你的立场，但我不同意。"],["broadly","广泛地","Broadly speaking, the project was a success.","总的来说，这个项目是成功的。"]],grammar:{t:"虚拟语气 Subjunctive Mood",d:"表达假设或与事实相反：If I were..., I would... / I wish I had... / If only I had known...",ex:"If I were you, I'd take the job. | I wish I had studied harder. | If only I'd known earlier!"},quiz:[["If I ___ (be) you, I would accept.",["am","was","were"],2],["She wishes she ___ (study) harder.",["studied","had studied","studies"],1],["If we had left earlier, we ___ the flight.",["wouldn't miss","wouldn't have missed","won't miss"],1]],reading:{en:"The debate over remote work has intensified since the pandemic. Proponents argue it offers unprecedented flexibility and eliminates soul-crushing commutes, while critics contend it erodes company culture and stifles spontaneous collaboration. The truth, as with most complex issues, likely lies somewhere in between. What's becoming clear is that the genie is out of the bottle - a full return to pre-pandemic norms seems improbable. The most successful organizations will strike a balance: preserving flexibility while fostering the connection that in-person interaction facilitates.",zh:"远程工作辩论愈演愈烈。支持者认为它提供了前所未有的灵活性、消除了令人窒息的通勤；批评者认为它侵蚀公司文化、扼杀自发协作。真相介于两者之间。越来越清晰的是，潘多拉盒子已打开——完全回到疫情前模式不太可能。最成功的组织将找到平衡：保留灵活性的同时培养面对面互动所促进的连接。"},video:"https://search.bilibili.com/all?keyword=英语+辩论讨论+B2+高级表达"},
+    {day:"week1-2",title:"工作汇报与演示 Presentations",dialogue:[["Presenter","Morning everyone. I'll walk you through our Q2 results and Q3 strategy."],["","Revenue grew 12% year-over-year, exceeding projections by 3 percentage points."],["","As the chart shows, growth was driven by APAC with a 25% uptick."],["Colleague","What would you attribute that growth to?"],["Presenter","Three factors: localized marketing, a new Japan partnership, and favorable currency movements."],["","For Q3, our priority is consolidating gains while expanding into Southeast Asia."]],vocab:[["walk you through","带大家详细过一遍","Let me walk you through the new system.","我带大家过一遍新系统。"],["year-over-year","同比","Revenue increased 15% year-over-year.","收入同比增长了15%。"],["exceed projections","超出预期","Sales exceeded projections by 20%.","销售额超出预期20%。"],["uptick","上升","We saw an uptick in website traffic.","我们看到网站流量有小幅上升。"],["attribute...to...","归因于","She attributes her success to hard work.","她把成功归因于努力工作。"],["consolidate gains","巩固成果","We need to consolidate our gains before expanding.","扩张前我们需要巩固已有成果。"],["initiative","举措","The company launched three new initiatives.","公司推出了三项新举措。"],["headline numbers","核心数据","The headline numbers look good, but let's dig deeper.","核心数据看起来不错，但我们再深入看看。"]],grammar:{t:"名词化 Nominalization",d:"正式语境中把动词变名词更客观严谨：decide->decision, implement->implementation, fail->failure。",ex:"We decided to expand. -> The decision was made to expand. (后者更正式/书面)"},quiz:[["改写：We analyzed the data. -> ___ of the data was conducted.",["Analysis","Analyzing","Analyzed"],0],["The ___ (implement) of the system begins next month.",["implement","implementation","implementing"],1],["The ___ (fail) to meet the deadline was noted.",["fail","failure","failing"],1]],reading:{en:"Delivering effective presentations requires more than language proficiency - it demands understanding how to structure information for impact. The 'rule of three' is golden: people remember best in groups of three. Start with a clear agenda, use signposting language, and end with a memorable takeaway. Anticipate questions - a well-prepared presenter has data ready for each claim. Never underestimate the power of a well-placed pause: silence, used strategically, speaks louder than any word.",zh:"做有效演示不仅需要语言能力，还要理解如何组织信息以达到最大效果。'三的法则'是黄金法测：人最容易记住三个一组的信息。以清晰议程开场，使用路标语言，以令人难忘的要点结束。预判问题——充分准备的演讲者每个主张都有数据支撑。永远不要低估恰当停顿的力量。"},video:"https://search.bilibili.com/all?keyword=英语+presentation+工作汇报+B2"},
+    {day:"week1-3",title:"社会议题讨论 Social Issues",dialogue:[["A","Have you been following the AI regulation debate?"],["B","It feels like we're regulating something we don't fully understand yet."],["A","That's the dilemma. Wait too long and it's too late; regulate prematurely and we stifle innovation."],["B","Plus the coordination problem - one country's rules don't bind others."],["A","Which creates a race to the bottom. We need a framework like nuclear technology has."],["B","Interesting analogy. Though the risks, while serious, are qualitatively different."]],vocab:[["dilemma","两难困境","We face a dilemma: cut costs or reduce quality?","我们面临两难：削减成本还是降低质量？"],["precisely","恰恰/精确地","That's precisely what I was thinking.","那正是我在想的。"],["prematurely","过早地","Don't judge the project prematurely.","不要过早下判断。"],["stifle innovation","扼杀创新","Too many rules can stifle innovation.","太多规则会扼杀创新。"],["follow suit","效仿/跟进","If one competitor lowers prices, others follow suit.","一家降价，其他家就会效仿。"],["race to the bottom","逐底竞争","Price wars lead to a race to the bottom.","价格战导致逐底竞争。"],["framework","框架","We need a clear framework for decision-making.","我们需要清晰的决策框架。"],["analogy","类比","To use a sports analogy, it's a marathon, not a sprint.","用体育来类比，这是马拉松不是短跑。"]],grammar:{t:"让步与转折 Concession & Contrast",d:"高级表达先让步再反驳：While/Although/Even though..., ... / Despite..., ... / Much as I respect..., I disagree.",ex:"While I understand your concern, the benefits outweigh the risks. | Despite the high cost, it's worth it."},quiz:[["___ I see your point, I'm not entirely convinced.",["While","Because","Since"],0],["___ the high cost, long-term savings justify it.",["Because of","Despite","Since"],1],["___ it may be risky, we should still try.",["Because","Even though","Therefore"],1]],reading:{en:"Social media has fundamentally altered how we consume information and form opinions. On one hand, it has democratized access, giving a voice to those traditionally excluded from public discourse. On the other, it has created echo chambers where people are exposed only to views that reinforce their existing beliefs. The algorithm-driven nature of these platforms means sensational content spreads faster than nuanced reporting. This poses a profound challenge: how do we preserve the benefits of open information exchange while mitigating misinformation and polarization? There are no easy answers, but the conversation itself is essential.",zh:"社交媒体从根本上改变了我们获取信息和形成观点的方式。一方面它使信息民主化，为传统上被排除在外的人提供了发声渠道；另一方面它创造了回音室，人们只接触到强化已有信念的观点。算法驱动使耸人听闻的内容比细腻均衡的报道传播更快。这提出深远挑战：如何保留开放信息交换的好处同时减轻错误信息和两极分化的危害？没有简单答案，但对话本身至关重要。"},video:"https://search.bilibili.com/all?keyword=英语+社会议题+讨论+高级表达"},
+    {day:"week1-4",title:"影视与文学评论 Reviews & Critique",dialogue:[["A","Did you catch that series everyone's been raving about?"],["B","I binged it last weekend. Cinematography was stunning, but pacing felt uneven."],["A","I thought the slow burn was intentional. It gave characters room to breathe."],["B","The character development was the strongest aspect. The protagonist's arc was remarkably well-crafted."],["A","There's this scene in episode 5 - I won't spoil it - but it was devastating. Top-notch writing."],["B","I know exactly which one. Rarely do you see something that raw on screen."]],vocab:[["rave about","狂热称赞","Everyone is raving about that new restaurant.","每个人都在狂赞那家新餐厅。"],["binge","一口气看完/刷剧","I binged the entire season in one weekend.","我一个周末刷完了整季。"],["cinematography","摄影/画面","The cinematography in that film is breathtaking.","那部电影的摄影令人叹为观止。"],["pacing","节奏","The pacing of the story keeps you on edge.","故事的节奏让你一直很紧张。"],["slow burn","慢热型","It's a slow burn, but the ending is worth it.","这是慢热型的，但结局值得等待。"],["protagonist","主角","The protagonist's journey is deeply moving.","主角的旅程令人深受感动。"],["arc","角色成长线","Her character arc from villain to hero is masterful.","她从反派到英雄的角色转变写得很精彩。"],["top-notch","一流的","The service at that hotel is top-notch.","那家酒店的服务是一流的。"]],grammar:{t:"强调与倒装 Emphasis & Inversion",d:"把要强调的部分提前以强化表达：Never have I seen... / Not only is it... / Rarely do we... / What struck me most was...",ex:"Not only is the acting superb, the soundtrack is also incredible. | Rarely have I encountered such depth."},quiz:[["Never ___ I seen such a powerful performance.",["I have","have I","I had"],1],["Not only ___ visually stunning, it carries meaning.",["it is","is it","does it"],1],["What ___ most about the film was the ending.",["impressed me","did impress me","I did impress"],0]],reading:{en:"What makes a film truly memorable is rarely its plot alone. Plot is, after all, just a sequence of events. What lingers long after the credits roll are the moments that resonate emotionally - a glance that says more than pages of dialogue, a silence heavier than any musical score, a moral choice with no clear answer. Great cinema doesn't just tell us a story; it invites us to see the world through someone else's eyes, if only for two hours. It is this capacity for empathy - this temporary suspension of self - that distinguishes entertainment from art.",zh:"让电影真正难忘的很少仅仅是情节。情节毕竟只是一系列事件。片尾之后长久萦绕的是那些在情感上共鸣的时刻——比长篇对白更有深意的眼神，比任何配乐更沉重的沉默，没有正确答案的道德选择。伟大电影不只是讲故事，它邀请我们透过他人的眼睛看世界，哪怕只有两小时。正是这种共情能力——暂时的自我悬置——区分了娱乐和艺术。"},video:"https://search.bilibili.com/all?keyword=英语+电影评论+影评+地道表达"},
+    {day:"week1-5",title:"谈判与说服 Negotiation",dialogue:[["A","We've reviewed your proposal. The scope impresses us, but the budget is a sticking point."],["B","I appreciate your candor. Can you give me a sense of where you'd like us to be?"],["A","Realistically, we'd need to bring it down about 20%."],["B","Twenty percent is substantial. I'd propose phasing: core components now, rest in Q4. Would that work?"],["A","Interesting. If we went down that road, what's the phase one timeline?"],["B","Core module in eight weeks, with regular check-ins to stay aligned."],["A","Alright. Let's put something in writing and reconvene Thursday."]],vocab:[["sticking point","症结/分歧点","The budget remains the main sticking point.","预算仍然是主要的症结。"],["candor","坦率","I appreciate your candor in this discussion.","我欣赏你在讨论中的坦率。"],["substantial","相当大的","There's a substantial difference between the two plans.","两个计划之间有实质性的差异。"],["phase (v.)","分阶段进行","We decided to phase the project over six months.","我们决定分六个月逐步推进项目。"],["reasonable compromise","合理折中","A three-day hybrid schedule is a reasonable compromise.","三天混合办公是合理的折中方案。"],["go down that road","尝试那种方案","Before we go down that road, let's weigh the risks.","在走那条路之前，我们先权衡风险。"],["reconvene","重新集合/再开会","Let's reconvene next Monday to finalize.","我们下周一再开会定下来。"],["check-in","同步/碰头","We have a quick check-in every Monday morning.","我们每周一早有个简短碰头。"]],grammar:{t:"条件句进阶 Advanced Conditionals",d:"谈判中常用的条件结构：Provided that...(只要) / Unless...(除非) / On the condition that...(条件是) / Assuming that...(假设)",ex:"We can proceed, provided that the timeline is feasible. | Unless we get funding, it won't work."},quiz:[["We can move forward ___ we get approval.",["unless","provided that","even if"],1],["___ we get funding, the project won't be viable.",["If","Unless","Provided"],1],["I'll agree, ___ we focus on solutions, not blame.",["unless","on the condition that","even though"],1]],reading:{en:"Negotiation is often misunderstood as a zero-sum game. The most effective negotiators approach the table differently: they seek to expand the pie rather than simply divide it. This requires active listening, genuine curiosity about the other party's underlying interests (not just stated positions), and creativity to propose solutions addressing both sides' core concerns. The single most powerful skill in negotiation is not persuasion - it is the ability to ask thoughtful questions and truly listen to the answers. When people feel heard, they become far more receptive to finding common ground.",zh:"谈判常被误解为零和游戏。最高效的谈判者以不同方式上桌：他们寻求把蛋糕做大而非简单分配。这需要积极倾听，对对方底层利益的真正好奇心，以及创造性方案的能力。谈判中最强大的技能不是说服力——而是提出深思熟虑的问题并真正倾听答案。当人们感到被倾听时，会更愿意寻找共同点。"},video:"https://search.bilibili.com/all?keyword=英语+谈判+商务英语+高级"},
+    {day:"week1-6",title:"跨文化交际 Cross-cultural Communication",dialogue:[["A","I've noticed - with Americans I'm direct, but Japanese counterparts seem to prefer subtlety."],["B","Great observation. Communication style is deeply rooted in culture. 'Honest' in one can be 'rude' in another."],["A","I once said 'I disagree' in a meeting and later learned it caused real tension. I had no idea."],["B","In high-context cultures, direct disagreement in a group causes loss of face. Phrase as a question instead: 'Have we considered another perspective?'"],["A","Such a simple reframe, but it makes a world of difference."],["B","The fact that you're aware already puts you ahead. Cross-cultural competence = humility + curiosity."]],vocab:[["counterpart","对应的人/同行","I'll discuss this with my Japanese counterpart.","我会和我的日本同行讨论这个。"],["subtlety","微妙/含蓄","The subtlety of her argument was impressive.","她论证的微妙之处令人印象深刻。"],["perceive","感知/认为","How do you perceive the current situation?","你怎么看待当前的情况？"],["high-context culture","高语境文化","Japan is often described as a high-context culture.","日本常被描述为高语境文化。"],["lose face","丢面子","Public criticism can cause someone to lose face.","公开批评会让人丢面子。"],["reframe","换种说法","Let's reframe the problem as an opportunity.","咱们把这个问题重新看作一个机会。"],["makes a world of difference","差别巨大","A little preparation makes a world of difference.","一点点准备就能带来天壤之别。"],["humility","谦逊","Great leaders combine confidence with humility.","伟大的领导者兼具自信和谦逊。"]],grammar:{t:"习语与地道表达 Idioms & Colloquialisms",d:"B2阶段要积累母语者常用习语，让表达自然地道。",ex:"play it by ear (见机行事) | on the fence (犹豫不决) | not my cup of tea (不是我的菜) | call it a day (今天就到这) | bite the bullet (硬着头皮做)"},quiz:[["'play it by ear' means?",["用耳朵玩","见机行事/随机应变","仔细听"],1],["'I'm on the fence' means?",["我在围栏上","还没决定/在观望","我很坚定"],1],["'call it a day' means?",["叫它一天","到此为止/收工","今天很重要"],1]],reading:{en:"Working across cultures is one of the most rewarding yet challenging aspects of modern professional life. It requires not just language skills but cultural intelligence - recognizing that your own way of doing things is not universal. Simple behaviors like greeting someone, structuring an email, or expressing disagreement can carry vastly different meanings across cultures. The key: approach every interaction with curiosity rather than judgment. When something feels 'off' or 'rude,' pause and ask yourself: might there be a cultural framework in which this behavior makes perfect sense? Nine times out of ten, the answer is yes.",zh:"跨文化工作是现代职业生活中最有回报也最富挑战的方面。它不仅需要语言技能，还需要文化智力——认识到自己的做事方式并非普适。像打招呼、写邮件或表达不同意见这样简单的行为，在不同文化中可能含义截然不同。关键：以好奇心而非评判态度对待每次互动。当某事感觉不对劲时，暂停并问：是否有某种文化框架能让这种行为完全合理？十有八九，答案是肯定的。"},video:"https://search.bilibili.com/all?keyword=英语+跨文化交际+地道英语+高级"},
+    {day:"week1-7",title:"B2阶段复习 Review & Reflection",dialogue:[["📝","本周复习：深度讨论、汇报演示、社会议题、影视评论、谈判说服、跨文化交际"],["","1. 选一个本周话题，写一篇250词英文小文章"],["","2. 录一段5分钟英文独白，表达对某社会议题的看法"],["","3. 用虚拟语气写3句话（与事实相反的假设）"],["","4. 用倒装/强调结构改写3个普通句子"],["","5. 找一部英文电影，写100词影评"],["","6. 复习本周所有连接词和让步/转折表达"]],vocab:[["synthesize","综合/融会贯通","The report synthesizes data from multiple sources.","报告综合了多个来源的数据。"],["articulate","清晰表达","She can articulate complex ideas clearly.","她能清晰地表达复杂的思想。"],["spontaneous","即兴的/自发的","The best moments are often spontaneous.","最好的时刻往往是即兴的。"],["consolidation","巩固","The consolidation of power took several years.","权力的巩固花了好几年。"],["milestone","里程碑","Reaching 1000 users was a major milestone.","达到1000用户是一个重要的里程碑。"]],grammar:{t:"B2阶段综合复习",d:"虚拟语气、名词化、让步与转折、倒装与强调、条件句进阶、习语积累。B2->C1核心：从「能交流」到「在多种语境下得体高效地交流」。",ex:"流利度 > 完美度。大量输入(听+读) + 刻意输出(说+写) = B2->C1的路径。你已经走完了最难的部分!"},quiz:[["If I ___ (have) more time, I would learn another language.",["have","had","will have"],1],["Not only ___ delicious, the service was excellent too.",["was the food","the food was","food was"],0],["___ the high cost, the investment paid off.",["Because","Despite","Since"],1]],reading:{en:"Reaching B2 is a significant milestone. You can understand complex texts, interact with fluency that makes regular conversation with native speakers possible, and produce clear writing on a wide range of subjects. The journey from B2 to C1 is less about new grammar and more about refinement: expanding active vocabulary, internalizing collocations, reducing hesitation, and developing an intuitive feel for what 'sounds right.' Read widely, listen voraciously, speak fearlessly, write consistently. You've done the hardest part - getting here.",zh:"达到B2是一个重要里程碑。你能理解复杂文本的主要观点，能以相当流利度与母语者交流，能就广泛主题写出清晰文章。从B2到C1不再是学新语法，而是精炼：扩展主动词汇，内化搭配习惯，减少停顿犹豫，培养对'什么听起来对'的直觉语感。广泛阅读，大量聆听，无畏地说，持续地写。你已经完成了最难的部分——走到这里。"},video:"https://search.bilibili.com/all?keyword=英语+B2+C1+高级提升+学习方法"}
+  ],
+};
+
+// ============================================================
+// SURVIVAL CARDS
+// ============================================================
+const survivalCards = [
+  {cn:"你好！",en:"Hello! / Hi!",pron:"嗨～",cat:"打招呼"},
+  {cn:"你叫什么名字？",en:"What's your name?",pron:"沃茨 哟儿 内姆",cat:"打招呼"},
+  {cn:"我叫…",en:"My name is …",pron:"买 内姆 伊兹 …",cat:"打招呼"},
+  {cn:"我来自中国",en:"I'm from China.",pron:"爱姆 弗洛姆 拆那",cat:"打招呼"},
+  {cn:"你好吗？",en:"How are you?",pron:"好 啊 又",cat:"打招呼"},
+  {cn:"我很好，谢谢",en:"I'm fine, thank you.",pron:"爱姆 饭，三Q",cat:"打招呼"},
+  {cn:"谢谢/不客气",en:"Thanks! / You're welcome.",pron:"三克斯/哟儿 威尔康姆",cat:"打招呼"},
+  {cn:"对不起/没关系",en:"Sorry. / It's OK.",pron:"骚瑞/一次OK",cat:"打招呼"},
+  {cn:"再见！回头见！",en:"Bye! See you later!",pron:"拜！C U 雷特尔！",cat:"打招呼"},
+  {cn:"我不懂。请再说一遍。",en:"I don't understand. Please say that again.",pron:"爱冬特安德斯单/普利兹谁再特额给恩",cat:"基本需求"},
+  {cn:"请说慢一点。",en:"Please speak slowly.",pron:"普利兹 斯比克 斯楼里",cat:"基本需求"},
+  {cn:"这个用英语怎么说？",en:"How do you say this in English?",pron:"好度又谁贼斯因英格力士",cat:"基本需求"},
+  {cn:"…是什么意思？",en:"What does … mean?",pron:"沃特大兹…民？",cat:"基本需求"},
+  {cn:"洗手间在哪里？",en:"Where is the bathroom?",pron:"威尔伊兹则巴斯入姆？",cat:"基本需求"},
+  {cn:"直走/左转/右转",en:"Go straight / Turn left / Turn right",pron:"勾斯追特/特恩莱福特/特恩莱特",cat:"基本需求"},
+  {cn:"现在几点了？",en:"What time is it?",pron:"沃特太姆伊兹伊特？",cat:"基本需求"},
+  {cn:"我饿了/渴了/累了。",en:"I'm hungry / thirsty / tired.",pron:"爱姆航格里/瑟斯提/太尔德",cat:"基本需求"},
+  {cn:"能帮我一下吗？",en:"Can you help me?",pron:"看又嗨欧普蜜？",cat:"基本需求"},
+  {cn:"这个多少钱？",en:"How much is this?",pron:"好马驰伊兹贼斯？",cat:"购物餐饮"},
+  {cn:"太贵了！便宜点吧？",en:"Too expensive! Any discount?",pron:"兔伊克斯喷西夫！安妮迪斯康特？",cat:"购物餐饮"},
+  {cn:"我要这个。/ 买单！",en:"I'll have this. / Check, please!",pron:"爱欧海夫贼斯/拆克普利兹",cat:"购物餐饮"},
+  {cn:"很好吃！",en:"It's delicious!",pron:"一次德里社斯！",cat:"购物餐饮"},
+  {cn:"我迷路了。我需要帮助。",en:"I'm lost. I need help.",pron:"爱姆洛斯特/爱尼德嗨欧普",cat:"应急"},
+  {cn:"有会说中文的吗？",en:"Does anyone speak Chinese?",pron:"大兹安妮万斯比克拆腻子？",cat:"应急"},
+  {cn:"请帮我叫救护车。",en:"Please call an ambulance.",pron:"普利兹扣安安姆比欧伦斯",cat:"应急"},
+];
+
+// ============================================================
+// VIDEO RESOURCES
+// ============================================================
+const videoData = [
+  {cat:"🗣️ 音标发音（零基础必看）",items:[
+    {icon:"🔤",title:"BBC官方音标教程 (92集全)",meta:"英式发音·中英字幕·零基础必看",link:"https://www.bilibili.com/video/BV1gFtKzREa3/"},
+    {icon:"👄",title:"赖世雄美语音标",meta:"美式发音·专治中式口音·经典教材",link:"https://search.bilibili.com/all?keyword=赖世雄+美语音标"},
+    {icon:"🎯",title:"零基础2小时速成国际音标",meta:"快速入门·48个音标全覆盖",link:"https://search.bilibili.com/all?keyword=零基础+2小时+国际音标+入门"},
+  ]},
+  {cat:"📺 零基础口语（A1-A2）",items:[
+    {icon:"🌟",title:"Real麦克老师·日常英语300句",meta:"美籍UP主·场景实拍·189万粉丝",link:"https://search.bilibili.com/all?keyword=Real麦克老师+日常英语300句"},
+    {icon:"🌟",title:"沙拉酱英语Sara·从零开始学英语",meta:"专业纠音·零基础友好·56万粉丝",link:"https://search.bilibili.com/all?keyword=沙拉酱英语+从零开始学英语"},
+    {icon:"🎬",title:"Peppa Pig 小猪佩奇英文版",meta:"每集5分钟·零基础听力启蒙神器",link:"https://search.bilibili.com/all?keyword=小猪佩奇+英文版+第1季"},
+  ]},
+  {cat:"📐 语法体系",items:[
+    {icon:"🐰",title:"英语兔·语法思维导图",meta:"B站英语区顶流·289万粉丝·零基础封神",link:"https://search.bilibili.com/all?keyword=英语兔+语法+零基础+合集"},
+    {icon:"📺",title:"昂克英文君·一张纸搞定语法",meta:"用老友记拆解语法·轻松有趣",link:"https://search.bilibili.com/all?keyword=昂克英文君+语法合集"},
+  ]},
+  {cat:"👂 听力跟读（A2-B1）",items:[
+    {icon:"🎧",title:"Coach-Shane·每日英语听写",meta:"慢速+常速对照·逐句拆连读·95万粉丝",link:"https://search.bilibili.com/all?keyword=Coach+Shane+每日英语听写"},
+    {icon:"🚌",title:"英语巴士·每日跟读30分钟",meta:"强调开口打卡·实用场景对话",link:"https://search.bilibili.com/all?keyword=英语巴士+跟读+每日"},
+    {icon:"📻",title:"VOA慢速英语·美国之音",meta:"语速约正常人2/3·新闻+文化话题",link:"https://search.bilibili.com/all?keyword=VOA慢速英语+合集"},
+  ]},
+  {cat:"🎬 影视学英语（B1+）",items:[
+    {icon:"👨‍👩‍👧‍👦",title:"老友记 Friends 学英语",meta:"经典美剧·生活化口语·大量学习资源",link:"https://search.bilibili.com/all?keyword=老友记+学英语+口语"},
+    {icon:"🎤",title:"TED-Ed 演讲动画",meta:"每个5分钟·有趣知识+标准英语",link:"https://search.bilibili.com/all?keyword=TED-Ed+英语+中英字幕"},
+  ]},
+];
+
+// ============================================================
+// STATE MANAGEMENT
+// ============================================================
+function ls(k,d){try{const v=localStorage.getItem('eng3_'+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function ss(k,v){localStorage.setItem('eng3_'+k,JSON.stringify(v));}
+const today=new Date().toISOString().split('T')[0];
+const yesterday=new Date(Date.now()-864e5).toISOString().split('T')[0];
+
+let S={
+  streak:ls('strk',0),totalDays:ls('td',0),totalWords:ls('tw',0),totalMins:ls('tmin',0),
+  lastCK:ls('lck',''),todayDone:ls('tdn',false),level:ls('lvl',''),testAnswers:ls('ans',[]),
+  testDone:ls('tdone',false),chalDone:ls('chd',{}),lessonDone:ls('lsnd',{}),lessonIdx:ls('lidx',0),
+};
+if(S.lastCK!==today && S.lastCK!==yesterday && S.lastCK!=='') S.streak=0;
+if(S.lastCK!==today) S.todayDone=false;
+
+function save(){['strk','td','tw','tmin','lck','tdn','lvl','ans','tdone','chd','lsnd','lidx'].forEach((k,i)=>{
+  const keys=['streak','totalDays','totalWords','totalMins','lastCK','todayDone','level','testAnswers','testDone','chalDone','lessonDone','lessonIdx'];
+  ss(k,S[keys[i]]);
+});}
+
+// ============ NAVIGATION ============
+function go(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('active');
+  const map={home:0,test:1,plan:2,lesson:3,vocab:4,flashcards:5,videos:6,timer:7};
+  if(map[name]!==undefined) document.querySelectorAll('nav a')[map[name]].classList.add('on');
+  if(name==='home')refreshHome();
+  if(name==='plan')renderPlan();
+  if(name==='lesson')renderLesson();
+  if(name==='vocab')renderVocab();
+  if(name==='flashcards')renderFC();
+  if(name==='videos')renderVideos();
+}
+
+// ============ HOME ============
+function refreshHome(){
+  document.getElementById('s-streak').textContent=S.streak;
+  document.getElementById('s-days').textContent=S.totalDays;
+  document.getElementById('s-words').textContent=S.totalWords;
+  document.getElementById('s-mins').textContent=S.totalMins;
+  document.getElementById('today-label').textContent='📅 '+today;
+
+  // Level info
+  const lvlInfo=document.getElementById('home-level-info');
+  if(S.level){
+    const labels={A1:'A1 入门级',A2:'A2 基础级',B1:'B1 进阶级',B2:'B2 中高级',C1:'C1 高级'};
+    const descs={A1:'约掌握0-500词，需要从基础开始系统学习',A2:'约掌握500-1500词，能应对简单日常场景',B1:'约掌握1500-3000词，能进行基本日常交流',B2:'约掌握3000-5000词，能较流利地交流',C1:'约掌握5000+词，接近母语水平'};
+    lvlInfo.innerHTML=`
+      <span class="lvl-badge lvl-${S.level.toLowerCase()}">${labels[S.level]||S.level}</span>
+      <p style="margin-top:8px;font-size:13px;color:var(--sub);">${descs[S.level]||''}</p>
+      <p style="margin-top:4px;font-size:12px;color:var(--green);">📋 已为你定制学习计划 → 点击「我的计划」查看</p>
+    `;
+    document.getElementById('retest-btn').textContent='🔄 重新测试';
+  } else {
+    lvlInfo.innerHTML=`<p style="font-size:14px;color:var(--red);">⚠️ 还没有测试过，请先完成水平摸底测试！</p>`;
+    document.getElementById('retest-btn').textContent='📊 去摸底测试';
+  }
+
+  // Today tasks - detailed step-by-step for each level
+  let tasks;
+  if(!S.level){
+    tasks=[{icon:'📊',text:'完成水平摸底测试',how:'先做50题测试，系统才能给你匹配适合的难度'}];
+  } else if(S.level==='A1'){
+    tasks=[
+      {icon:'1️⃣',text:'复习单词（5分钟）',how:'打开「词汇本」，快速过昨天10个词，会的跳过、不会的读3遍'},
+      {icon:'2️⃣',text:'每日一课（25分钟）',how:'点「每日一课」→ 听对话→跟读→看词汇→做练习。一定要读出声！'},
+      {icon:'3️⃣',text:'磨耳朵（10分钟）',how:'去「视频课」→音标发音→找Peppa Pig英文版看2集，不用全懂，听就行'},
+      {icon:'4️⃣',text:'跟读练习（5分钟）',how:'把今天学的对话再大声读3遍，最好用手机录下来自己听听'},
+    ];
+  } else if(S.level==='A2'){
+    tasks=[
+      {icon:'1️⃣',text:'复习单词（5分钟）',how:'打开「词汇本」，快速过昨天15个词，每个在嘴里默念一个句子'},
+      {icon:'2️⃣',text:'每日一课（25分钟）',how:'点「每日一课」→读对话→学词汇→做语法题→读延伸阅读。对话读出声！'},
+      {icon:'3️⃣',text:'听力训练（10分钟）',how:'去「视频课」→听力跟读→找BBC 6 Minute English，先盲听一遍再看字幕'},
+      {icon:'4️⃣',text:'写3句话（5分钟）',how:'在手机备忘录用英文写3句话，描述今天做了什么（用一般过去时）'},
+    ];
+  } else if(S.level==='B2'){
+    tasks=[
+      {icon:'1️⃣',text:'复习单词（5分钟）',how:'打开「词汇本」，快速过昨天20-25个词。重点看标红的生词，每个词心里造个句。不要再背中文意思了——B2阶段要在句子里记词。'},
+      {icon:'2️⃣',text:'每日一课（25-30分钟）',how:'点「每日一课」→①大声读对话（别默读！B2最怕只看不说）→②看词汇→③做语法题→④读延伸阅读（先看英文猜意思，再看中文确认）→⑤点底部B站链接看配套视频跟练。'},
+      {icon:'3️⃣',text:'听力输入（15分钟）',how:'去「视频课」→听力跟读或影视学英语→找Coach-Shane每日听写或TED-Ed→先不看字幕盲听一遍→再看英文字幕听一遍→最后跟读一遍。'},
+      {icon:'4️⃣',text:'写作输出（15分钟）',how:'这是B2最关键的环节！打开手机备忘录，用今天学的词汇和语法，写一段200词的英文：可以是今天的课程总结、对某个话题的看法、或者影评。不要追求完美，先写出来再说。'},
+      {icon:'5️⃣',text:'口语独白（5分钟）',how:'打开手机录音，用英语说5分钟。话题：今天学的课程内容、最近发生的事、对某个新闻的看法。说不下去就用最简单的词。B2的致命问题就是「能看懂但说不出」，这个环节就是专门治这个的。每周至少做4次。'},
+    ];
+  } else {
+    tasks=[
+      {icon:'1️⃣',text:'复习单词（5分钟）',how:'打开「词汇本」，快速过昨天的词，每个在心里造个句子'},
+      {icon:'2️⃣',text:'每日一课（25分钟）',how:'点「每日一课」→大声读对话→学词汇→做语法题→读延伸阅读。对话一定要读出声！'},
+      {icon:'3️⃣',text:'听力输入（10分钟）',how:'去「视频课」的听力跟读区，找感兴趣的内容听，先盲听再看字幕'},
+      {icon:'4️⃣',text:'写作输出（10分钟）',how:'用手机备忘录写100词英文日记或观点段落，别查词典，先写出来'},
+    ];
+  }
+  document.getElementById('today-list').innerHTML=tasks.map(t=>
+    `<div class="clist-item${S.todayDone?' done':''}">
+      <input type="checkbox" ${S.todayDone?'checked disabled':''}>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:3px;">${t.icon} ${t.text}</div>
+        <div style="font-size:12px;color:#6b6358;line-height:1.5;">👉 ${t.how}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  // Also add a quick-start guide section if this is a new user
+  const guideEl = document.getElementById('quick-guide');
+  if(guideEl && S.level){
+    guideEl.style.display = 'block';
+  }
+
+  if(S.todayDone){
+    document.getElementById('ck-btn').style.display='none';
+    document.getElementById('ck-done').style.display='block';
+    document.getElementById('ck-done').textContent='✅ 今天已完成！🔥 连续'+S.streak+'天';
+  }else{
+    document.getElementById('ck-btn').style.display='inline-flex';
+    document.getElementById('ck-done').style.display='none';
+  }
+}
+
+function checkin(){
+  if(S.todayDone)return;
+  if(!S.level){alert('请先完成水平摸底测试！');go('test');return;}
+  S.todayDone=true;S.lastCK=today;S.streak++;S.totalDays++;S.totalWords+=10;S.totalMins+=30;
+  save();refreshHome();
+}
+
+// ============ LEVEL TEST ============
+let tqIdx=0, tqAnswers=new Array(50).fill(-1);
+
+function startTest(){
+  document.getElementById('test-intro-card').style.display='none';
+  document.getElementById('test-area').style.display='block';
+  tqIdx=0; tqAnswers=new Array(50).fill(-1);
+  renderTQ();
+}
+
+function renderTQ(){
+  const q=testData[tqIdx];
+  const sectionNames={A1:'词汇·基础级 (A1)',A2:'词汇·初级 (A2)',B1:'词汇·中级 (B1)',B2:'词汇·中高级 (B2)',C1:'词汇·高级 (C1)','A2g':'语法测试','B1g':'语法测试','B2g':'语法测试','C1g':'语法测试'};
+  const sectionKey=q.type==='grammar'?q.band+'g':q.band;
+  document.getElementById('test-section-title').textContent=(q.type==='grammar'?'📝 语法测试 · ':'📖 词汇测试 · ')+sectionKey;
+  document.getElementById('test-progress').textContent=(tqIdx+1)+'/50';
+  document.getElementById('test-bar').style.width=((tqIdx+1)/50*100)+'%';
+  document.getElementById('tq-prev').style.display=tqIdx>0?'inline-flex':'none';
+  document.getElementById('tq-next').textContent=tqIdx<49?'下一题 ▶':'提交测试 ✓';
+
+  const qHTML=`
+    <div class="test-q">
+      <div class="q-num">第 ${tqIdx+1} 题 / 共50题 ${q.type==='grammar'?'[语法]':'[词汇·'+q.band+']'}</div>
+      ${q.word?`<div class="q-word">${q.word}</div>`:''}
+      <div class="q-sentence">${q.sentence}</div>
+      <div style="font-size:13px;color:var(--sub);margin-bottom:6px;">${q.q||'请选出最符合句意的选项：'}</div>
+      ${q.opts.map((o,i)=>`<label class="${tqAnswers[tqIdx]===i?'chosen':''}" onclick="selectTQ(${i})"><input type="radio" name="tq" ${tqAnswers[tqIdx]===i?'checked':''}> ${['A','B','C','D'][i]}. ${o}</label>`).join('')}
+    </div>
+  `;
+  document.getElementById('test-question').innerHTML=qHTML;
+}
+
+function selectTQ(i){
+  tqAnswers[tqIdx]=i;
+  renderTQ();
+}
+
+function prevTQ(){if(tqIdx>0){tqIdx--;renderTQ();}}
+function nextTQ(){
+  if(tqIdx<49){tqIdx++;renderTQ();}
+  else{finishTest();}
+}
+
+function finishTest(){
+  // Score by band
+  let correct=0, bandScores={A1:0,A2:0,B1:0,B2:0,C1:0,gram:0};
+  let bandTotal={A1:0,A2:0,B1:0,B2:0,C1:0,gram:0};
+  testData.forEach((q,i)=>{
+    if(tqAnswers[i]===q.ans){
+      correct++;
+      if(q.type==='vocab') bandScores[q.band]++;
+      else bandScores.gram++;
+    }
+    if(q.type==='vocab') bandTotal[q.band]++;
+    else bandTotal.gram++;
+  });
+
+  // Determine level
+  let level;
+  const totalPct=correct/50;
+  const a1Pct=bandScores.A1/bandTotal.A1;
+  const a2Pct=bandScores.A2/bandTotal.A2;
+  const b1Pct=bandScores.B1/bandTotal.B1;
+  const b2Pct=bandScores.B2/bandTotal.B2;
+  const cPct=bandScores.C1/bandTotal.C1;
+
+  if(a1Pct<0.5) level='A1';
+  else if(a2Pct<0.5) level='A1';
+  else if(b1Pct<0.5) level='A2';
+  else if(b2Pct<0.5) level='B1';
+  else if(cPct<0.5) level='B2';
+  else level='B2'; // cap at B2 for practical purposes
+
+  S.level=level; S.testAnswers=tqAnswers; S.testDone=true;
+  save();
+
+  const labels={A1:'A1 入门级',A2:'A2 基础级',B1:'B1 进阶级',B2:'B2 中高级',C1:'C1 高级'};
+  document.getElementById('test-area').style.display='none';
+  document.getElementById('test-intro-card').style.display='block';
+  document.getElementById('test-result-msg').style.display='block';
+  document.getElementById('test-result-msg').innerHTML=`
+    ✅ 测试完成！你的水平：<span class="lvl-badge lvl-${level.toLowerCase()}">${labels[level]}</span><br>
+    <span style="font-size:13px;color:var(--sub);">正确率：${Math.round(totalPct*100)}%（${correct}/50题）</span><br>
+    <span style="font-size:13px;">A1:${Math.round(a1Pct*100)}% | A2:${Math.round(a2Pct*100)}% | B1:${Math.round(b1Pct*100)}% | B2:${Math.round(b2Pct*100)}% | C1:${Math.round(cPct*100)}%</span><br>
+    <button class="btn btn-p btn-sm" onclick="go('plan')" style="margin-top:10px;">📋 查看我的学习计划</button>
+  `;
+  refreshHome();
+}
+
+// ============ MY PLAN ============
+function renderPlan(){
+  if(!S.level){document.getElementById('plan-content').innerHTML='<div class="card"><h2>📋 先完成测试</h2><p>请先在「水平摸底」完成测试，才能生成个性化学习计划。</p><button class="btn btn-p" onclick="go(\'test\')">去测试</button></div>';return;}
+
+  const plans={
+    A1:{desc:'基础入门',focus:'音标+基础词汇+日常句型',dailyTime:'20-40分钟',newWords:'7-10个/天',materials:'Peppa Pig、新概念英语1、赖世雄音标、多邻国',bVideos:'音标发音 + 零基础口语',weeks:[
+      '音标学习 + be动词 + 自我介绍10句','日常问候 + 数字/时间/日期表达','点餐对话 + There be句型 + 食物词汇','问路指路 + 一般现在时 + 方位词','购物对话 + How much句型 + 颜色/尺码','简单聊天 + 现在进行时 + 兴趣爱好','综合复习 + 听力磨耳朵 + 开口录音'
+    ]},
+    A2:{desc:'基础进阶',focus:'核心词汇+语法框架+场景口语',dailyTime:'30-60分钟',newWords:'10-15个/天',materials:'BBC 6 Minute、新概念英语2、VOA慢速英语、英语兔语法',bVideos:'零基础口语 + 语法体系 + 听力跟读',weeks:[
+      '日常生活 + 一般现在时(三单) + 频度副词','谈论过去 + 一般过去时 + 不规则动词','制定计划 + 将来时(will/going to) + 邀请表达','描述人物 + 形容词比较级 + 外表/性格词','打电话 + 情态动词can/could/may + 礼貌表达','看医生 + 现在完成时入门 + 健康词汇','周复习 + 100词日记 + 听力跟读训练'
+    ]},
+    B1:{desc:'能力进阶',focus:'复杂语法+话题表达+阅读写作',dailyTime:'45-90分钟',newWords:'15-20个/天',materials:'BBC新闻、TED-Ed、老友记、英文原版短篇',bVideos:'听力跟读 + 语法体系 + 影视学英语',weeks:[
+      '工作职场 + 现在完成时 + 经历表达','旅行经历 + 时态对比(过去vs完成) + 描述经历','表达观点 + 连接词 + 议论文段落','讲故事 + 过去进行时 + 叙事技巧','面试英语 + 间接引语 + 职业词汇','讨论新闻 + 被动语态 + 时事词汇','周复习 + 150词观点文 + 听力进阶'
+    ]},
+    B2:{desc:'流利提升',focus:'高级表达+流利度+深度话题',dailyTime:'60-120分钟',newWords:'20-25个/天',materials:'英文播客、原版书、专业领域文章、TED演讲',bVideos:'影视学英语 + TED-Ed + 英语新闻',weeks:[
+      '深度观点表达 + 虚拟语气 + 论证结构','学术/专业话题 + 名词化结构 + 正式表达','文化差异讨论 + 高级比较级 + 习语俗语','复杂叙事 + 过去完成时 + 倒装强调','谈判/说服 + 条件句 + 商务英语','批判性思维表达 + 情态动词高级 + 论文结构','综合输出 + 演讲练习 + 长文写作'
+    ]},
+  };
+
+  const P=plans[S.level];
+  const labels={A1:'A1 入门级',A2:'A2 基础级',B1:'B1 进阶级',B2:'B2 中高级',C1:'C1 高级'};
+  const bvidLinks={A1:'音标发音 + 零基础口语',A2:'零基础口语 + 语法体系 + 听力跟读',B1:'听力跟读 + 语法体系 + 影视学英语',B2:'影视学英语 + TED-Ed + 英语新闻'};
+
+  document.getElementById('plan-content').innerHTML=`
+    <div class="card">
+      <h2>📋 我的个性化学习方案</h2>
+      <p><span class="lvl-badge lvl-${S.level.toLowerCase()}">${labels[S.level]}</span> <span style="font-size:13px;color:var(--sub);margin-left:8px;">${P.desc}</span></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px;">
+        <div style="background:var(--bluel);padding:12px;border-radius:8px;"><strong>🎯 重点</strong><br><span style="font-size:13px;">${P.focus}</span></div>
+        <div style="background:var(--greenl);padding:12px;border-radius:8px;"><strong>⏱️ 每天</strong><br><span style="font-size:13px;">${P.dailyTime}</span></div>
+        <div style="background:var(--goldl);padding:12px;border-radius:8px;"><strong>📖 新词量</strong><br><span style="font-size:13px;">${P.newWords}</span></div>
+        <div style="background:var(--purplel);padding:12px;border-radius:8px;"><strong>📚 推荐材料</strong><br><span style="font-size:13px;">${P.materials}</span></div>
+        <div style="background:#fce4ec;padding:12px;border-radius:8px;"><strong>🎬 视频课重点</strong><br><span style="font-size:13px;">${P.bVideos}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🗓️ 7周学习路线</h2>
+      ${P.weeks.map((w,i)=>`
+        <div class="plan-day">
+          <div class="d">第${i+1}周</div>
+          <div class="tasks">${w}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <h2>💡 学习建议</h2>
+      <p style="font-size:13px;line-height:1.8;color:var(--sub);">
+        ${S.level==='A1'? '你的词汇和语法基础比较薄弱，这是最需要打好地基的阶段。不要着急，不要跳步，把音标和最基本的500个词学扎实。<br><br>👉 第一个月只做三件事：学音标、背生存英语50句、看Peppa Pig磨耳朵。<br>👉 第二个月开始跟新概念英语1，每天一课，大声跟读。<br>👉 不要纠结语法术语，先模仿正确的句子。' :''}
+        ${S.level==='A2'? '你有一定基础，能应对简单日常场景，但独立表达还比较吃力。这个阶段的核心是大量「可理解输入」——选你能听懂70%以上的材料大量地听和读。<br><br>👉 每天BBC 6 Minute English精听+跟读，这是性价比最高的练习。<br>👉 开始用英语写日记，哪怕只是3句话，这是检验真实水平的照妖镜。<br>👉 把常见的不规则动词背熟，它们是口语流畅度的基础设施。' :''}
+        ${S.level==='B1'? '你已经可以用英语进行基本交流，这个阶段要从「会英语」跨越到「用英语」。输出的量要大幅增加，不要只做被动的听和读。<br><br>👉 每周至少写一篇150词的英文日记或观点文。<br>👉 找一个语言交换伙伴或AI练习口语，每周至少3次。<br>👉 开始接触原版内容——TED-Ed演讲、简单英文新闻、老友记（带英文字幕）。' :''}
+        ${S.level==='B2'? '<b>⚠️ 关于你的B2成绩（84%正确率）：</b><br>摸底测试测的是<b>「被动词汇量」</b>（看到能认识），这说明你的输入基础不错。但你自己感觉英语\'特别烂\'——这恰好反映了<b>「被动知识 >> 主动能力」</b>这个最常见的问题：<b>能看懂但说不出，能听懂但写不出。</b><br><br>👉 <b>核心策略：重心转向输出！</b>每天至少一半时间用于「说」和「写」，而不是继续大量输入。<br>👉 大量听英文播客/YouTube（先不看字幕听一遍 → 再看字幕核对 → 再跟读模仿）。<br>👉 阅读从「学英语的材料」转向「你真正感兴趣的英文内容」（科技/财经/影评/游戏都行）。<br>👉 <b>每周至少3次输出练习：</b>写200词英文文章 + 录5分钟英文独白 + 找AI练口语对话。' :''}
+      </p>
+    </div>
+  `;
+}
+
+// ============ DAILY LESSON ============
+function renderLesson(){
+  if(!S.level){document.getElementById('lesson-content').innerHTML='<div class="card"><h2>📖 先完成摸底测试</h2><p>请先在「水平摸底」完成测试，系统将为你匹配合适难度的课程。</p><button class="btn btn-p" onclick="go(\'test\')">去测试</button></div>';return;}
+
+  // Get lessons for level, cap at B1 content
+  const lvl=S.level||'A1'; // Use actual level including B2
+  const lvlLessons=lessonsByLevel[lvl]||lessonsByLevel['A1'];
+
+  // Pick lesson: rotate by day
+  const idx=S.lessonIdx%lvlLessons.length;
+  const L=lvlLessons[idx];
+  const lessonKey='lsn_'+today+'_'+idx;
+  const done=S.lessonDone[lessonKey];
+
+  // Determine if this is a review lesson
+  const isReview = L.day.includes('复习');
+
+  document.getElementById('lesson-content').innerHTML=`
+    <div style="background:linear-gradient(135deg,${lvl==='A1'?'#3a6b8c,#2c5f7a':lvl==='A2'?'#4a7c59,#3a6247':'#6b4e8a,#553a70'});color:#fff;border-radius:var(--r);padding:20px 22px;margin-bottom:14px;">
+      <div style="font-size:12px;opacity:.85;">${L.day} · ${lvl==='A1'?'基础':lvl==='A2'?'初级':'中级'}课 · ${['一','二','三','四','五','六','日'][idx]}</div>
+      <div style="font-size:21px;font-weight:700;margin:3px 0;">${L.title}</div>
+    </div>
+
+    ${!isReview ? `
+    <div class="card">
+      <h2>💬 场景对话</h2>
+      <div class="dialogue">${L.dialogue.filter(d=>d[1]).map(d=>`<div class="ln"><span class="spk">${d[0]}:</span><span>${d[1]}</span><button class="spk-btn" onclick="event.stopPropagation();speak('${d[1].replace(/'/g,"\\'")}',this)" title="朗读">🔊</button></div>`).join('')}</div>
+      <p style="font-size:11px;color:var(--sub);margin-top:6px;">💡 大声朗读对话，每句至少读3遍。跟练时注意模仿语气和节奏。</p>
+    </div>
+
+    <div class="card">
+      <h2>📖 核心词汇 <span style="font-size:11px;color:var(--sub);font-weight:400;">（点击单词听发音）</span></h2>
+      <div class="vgrid">${L.vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="speak('${v[0].replace(/'/g,\"\\'\")}')" title="点击听发音"><div class="en">🔊 ${v[0]}</div><div class="zh">${v[1]}</div>${v.length>=4&&v[2]?`<div class="ex">💬 ${v[2]}</div><div class="exzh">${v[3]||''}</div>`:''}</div>`).join('')}</div>
+    </div>
+
+    <div class="card">
+      <h2>📝 语法小课堂：${L.grammar.t}</h2>
+      <p style="font-size:14px;margin:8px 0;">${L.grammar.d}</p>
+      <p style="background:var(--bluel);padding:10px;border-radius:7px;font-size:13px;">${L.grammar.ex}</p>
+    </div>
+
+    <div class="card"><h2>✏️ 随堂练习</h2>
+      ${L.quiz.map((q,i)=>`
+        <div class="quiz-q"><div class="q">${i+1}. ${q[0]}</div>
+          ${q[1].map((o,j)=>`<label id="lq${i}_${j}" onclick="checkLQ(${i},${j},${q[2]})"><input type="radio" name="lq${i}"> ${o}</label>`).join('')}
+          <div class="quiz-fb" id="lqf${i}"></div>
+        </div>
+      `).join('')}
+    </div>
+
+    ${L.reading&&L.reading.en ? `
+    <div class="card"><h2>📖 延伸阅读 <button class="btn btn-o btn-sm" onclick="speak(\`${L.reading.en.replace(/`/g,'\\`').replace(/'/g,"\\'")}\`)" style="margin-left:8px;">🔊 朗读全文</button></h2>
+      <div class="reading-passage">
+        <div class="en-text">${L.reading.en}</div>
+        <div class="zh-text">${L.reading.zh}</div>
+      </div>
+      <p style="font-size:11px;color:var(--sub);">💡 先自己读→再点🔊听朗读→最后对照中文。可以反复听跟读。</p>
+    </div>` : ''}
+
+    <div class="card"><h2>🎬 配套视频</h2>
+      <a href="${L.video}" target="_blank" class="btn btn-p btn-sm">🔗 在B站搜索相关视频</a>
+      <p style="font-size:11px;color:var(--sub);margin-top:6px;">推荐：英语兔 | Real麦克老师 | 沙拉酱英语 | Coach-Shane</p>
+    </div>
+    ` : `
+    <div class="card"><h2>📝 复习任务</h2>
+      ${L.dialogue.filter(d=>d[1]).map(d=>`<p style="font-size:14px;margin:6px 0;">${d[1]}</p>`).join('')}</div>
+    <div class="card"><h2>📖 复习词汇</h2><div class="vgrid">${L.vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="speak('${v[0].replace(/'/g,\"\\'\")}')" title="点击听发音"><div class="en">🔊 ${v[0]}</div><div class="zh">${v[1]}</div>${v.length>=4&&v[2]?`<div class="ex">💬 ${v[2]}</div><div class="exzh">${v[3]||''}</div>`:''}</div>`).join('')}</div></div>
+    <div class="card"><h2>📝 ${L.grammar.t}</h2><p>${L.grammar.d}</p><p style="background:var(--greenl);padding:10px;border-radius:7px;margin-top:8px;">${L.grammar.ex}</p></div>
+    <div class="card"><h2>✏️ 复习检测</h2>
+      ${L.quiz.map((q,i)=>`
+        <div class="quiz-q"><div class="q">${i+1}. ${q[0]}</div>
+          ${q[1].map((o,j)=>`<label id="lq${i}_${j}" onclick="checkLQ(${i},${j},${q[2]})"><input type="radio" name="lq${i}"> ${o}</label>`).join('')}
+          <div class="quiz-fb" id="lqf${i}"></div>
+        </div>
+      `).join('')}
+    </div>
+    ${L.video?`<div class="card"><h2>🎬 推荐视频</h2><a href="${L.video}" target="_blank" class="btn btn-p btn-sm">🔗 B站搜索</a></div>`:''}
+    `}
+
+    <div class="card" style="text-align:center;">
+      <button class="btn btn-s" onclick="completeLsn('${lessonKey}',${idx})" ${done?'disabled':''}>
+        ${done?'✅ 已学完本课':'✅ 完成本课（+打卡）'}
+      </button>
+      <button class="btn btn-o btn-sm" onclick="S.lessonIdx=${(idx+1)%lvlLessons.length};save();renderLesson();" style="margin-left:8px;">下一课 ▶</button>
+      ${done?'<p style="margin-top:6px;color:var(--green);font-size:12px;">🎉 这课已学完啦~可以复习或看下一课</p>':''}
+    </div>
+  `;
+}
+
+function checkLQ(qi,sel,ans){
+  document.querySelectorAll(`[id^="lq${qi}_"]`).forEach(l=>{l.classList.remove('correct','wrong');});
+  const el=document.getElementById('lq'+qi+'_'+sel);
+  if(sel===ans){el.classList.add('correct');document.getElementById('lqf'+qi).innerHTML='<span style="color:var(--green);">✅ 正确！</span>';}
+  else {el.classList.add('wrong');document.getElementById('lqf'+qi).innerHTML='<span style="color:var(--red);">❌ 不对，再试试</span>';}
+}
+
+function completeLsn(key,idx){
+  S.lessonDone[key]=true;
+  if(!S.todayDone){S.todayDone=true;S.lastCK=today;S.streak++;S.totalDays++;S.totalMins+=45;}
+  S.lessonIdx=idx; // Track position
+  save();renderLesson();refreshHome();
+}
+
+// ============ VOCAB BOOK ============
+function renderVocab(){
+  if(!S.level){document.getElementById('vocab-content').innerHTML='<div class="card"><h2>📝 先完成测试</h2><button class="btn btn-p" onclick="go(\'test\')">去测试</button></div>';return;}
+
+  // Generate vocab list based on level
+  const lvlVocab={
+    A1:[{en:"water",zh:"水"},{en:"happy",zh:"快乐的"},{en:"important",zh:"重要的"},{en:"different",zh:"不同的"},{en:"beautiful",zh:"美丽的"},{en:"together",zh:"一起"},{en:"family",zh:"家人"},{en:"friend",zh:"朋友"},{en:"school",zh:"学校"},{en:"teacher",zh:"老师"},{en:"doctor",zh:"医生"},{en:"food",zh:"食物"},{en:"drink",zh:"喝/饮料"},{en:"home",zh:"家"},{en:"work",zh:"工作"},{en:"money",zh:"钱"},{en:"time",zh:"时间"},{en:"today",zh:"今天"},{en:"tomorrow",zh:"明天"},{en:"yesterday",zh:"昨天"}],
+    A2:[{en:"prepare",zh:"准备"},{en:"describe",zh:"描述"},{en:"opportunity",zh:"机会"},{en:"various",zh:"各种的"},{en:"suggest",zh:"建议"},{en:"receive",zh:"收到"},{en:"experience",zh:"经验/经历"},{en:"continue",zh:"继续"},{en:"environment",zh:"环境"},{en:"communicate",zh:"交流"},{en:"average",zh:"平均的"},{en:"benefit",zh:"好处/受益"},{en:"challenge",zh:"挑战"},{en:"decision",zh:"决定"},{en:"essential",zh:"必要的"},{en:"familiar",zh:"熟悉的"},{en:"gradually",zh:"逐渐地"},{en:"immediately",zh:"立刻"},{en:"necessary",zh:"必要的"},{en:"regularly",zh:"定期地"}],
+    B1:[{en:"sufficient",zh:"足够的"},{en:"acquire",zh:"获得"},{en:"elaborate",zh:"详细阐述"},{en:"accommodate",zh:"容纳"},{en:"prominent",zh:"突出的"},{en:"consequence",zh:"后果"},{en:"contribute",zh:"贡献"},{en:"demonstrate",zh:"演示/证明"},{en:"approach",zh:"方法/接近"},{en:"aspect",zh:"方面"},{en:"assume",zh:"假设"},{en:"circumstance",zh:"情况/环境"},{en:"complex",zh:"复杂的"},{en:"distinguish",zh:"区分"},{en:"establish",zh:"建立"},{en:"evidence",zh:"证据"},{en:"fundamental",zh:"基本的"},{en:"generate",zh:"产生"},{en:"imply",zh:"暗示"},{en:"principle",zh:"原则"}],
+    B2:[{en:"comprehensive",zh:"全面的",ex:"This is a comprehensive guide to the topic.",exzh:"这是该主题的全面指南。"},{en:"implement",zh:"实施",ex:"We plan to implement the changes next month.",exzh:"我们计划下月实施这些变更。"},{en:"phenomenon",zh:"现象",ex:"Social media addiction is a modern phenomenon.",exzh:"社交媒体成瘾是一个现代现象。"},{en:"sophisticated",zh:"复杂精密的",ex:"The new system is highly sophisticated.",exzh:"新系统非常复杂精密。"},{en:"inevitable",zh:"不可避免的",ex:"Change is inevitable in any industry.",exzh:"变化在任何行业都是不可避免的。"},{en:"reluctant",zh:"不情愿的",ex:"He was reluctant to speak in public.",exzh:"他不情愿当众讲话。"},{en:"substantial",zh:"实质性的",ex:"There's a substantial amount of work ahead.",exzh:"前面有大量工作要做。"},{en:"ambiguous",zh:"模棱两可的",ex:"His answer was deliberately ambiguous.",exzh:"他的回答故意模棱两可。"},{en:"advocate",zh:"倡导/提倡",ex:"She advocates for better working conditions.",exzh:"她倡导更好的工作条件。"},{en:"bias",zh:"偏见",ex:"We need to eliminate bias from the hiring process.",exzh:"我们需要消除招聘过程中的偏见。"},{en:"controversy",zh:"争议",ex:"The decision sparked a major controversy.",exzh:"这个决定引发了重大争议。"},{en:"diverse",zh:"多样的",ex:"We have a diverse team from 12 countries.",exzh:"我们有一个来自12个国家的多元团队。"},{en:"enhance",zh:"增强",ex:"Regular exercise can enhance your mood.",exzh:"定期锻炼可以改善心情。"},{en:"fluctuate",zh:"波动",ex:"Oil prices tend to fluctuate wildly.",exzh:"油价往往会剧烈波动。"},{en:"hypothesis",zh:"假设",ex:"Let's test this hypothesis with real data.",exzh:"咱们用真实数据来验证这个假设。"},{en:"innovation",zh:"创新",ex:"Innovation is key to staying competitive.",exzh:"创新是保持竞争力的关键。"},{en:"justify",zh:"证明…正当",ex:"How do you justify such a large expense?",exzh:"你怎么证明这么大一笔开支是合理的？"},{en:"mechanism",zh:"机制",ex:"We need a better feedback mechanism.",exzh:"我们需要更好的反馈机制。"},{en:"nevertheless",zh:"尽管如此",ex:"It was risky; nevertheless, we succeeded.",exzh:"虽然有风险，尽管如此我们成功了。"},{en:"predominantly",zh:"主要地",ex:"The audience was predominantly young professionals.",exzh:"观众主要是年轻职场人。"}],
+  };
+  const vocab=lvlVocab[S.level]||lvlVocab['A1'];
+
+  document.getElementById('vocab-content').innerHTML=`
+    <div class="card"><h2>📝 ${S.level} 级核心词汇本</h2>
+      <p style="font-size:13px;color:var(--sub);margin-bottom:10px;">每天学${S.level==='A1'?'7-10':S.level==='A2'?'10-15':S.level==='B2'?'20-25':'15-20'}个，在句子里记忆，不要孤立背。</p>
+      <div class="vgrid">${vocab.map(v=>`<div class="vitem" style="cursor:pointer;" onclick="speak('${v.en.replace(/'/g,\"\\'\")}')" title="点击听发音"><div class="en">🔊 ${v.en}</div><div class="zh">${v.zh}</div>${v.ex?`<div class="ex">💬 ${v.ex}</div><div class="exzh">${v.exzh||''}</div>`:''}</div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h2>🧠 记忆技巧</h2>
+      <p style="font-size:13px;line-height:1.8;">
+        <b>① 间隔重复：</b>新词在1天后、3天后、7天后、30天后各复习一次。推荐用App（墨墨/百词斩）自动安排。<br>
+        <b>② 造句记忆：</b>每个词自己造一个简单句，比抄10遍有效得多。比如学\"prepare\"：I need to prepare dinner.<br>
+        <b>③ 分类记忆：</b>把相关词放一起学——比如一次学5个关于「食物」的词，比零散地学效率高。<br>
+        <b>④ 用起来：</b>学过的词在当天日记或口语练习中刻意用上，用过的词才是你的词。
+      </p>
+    </div>
+  `;
+}
+
+// ============ FLASHCARDS ============
+let fcIdx=0, fcFlipped=false, fcCat='all', fcCards=[...survivalCards];
+
+function renderFC(){
+  const cats=['all',...new Set(survivalCards.map(c=>c.cat))];
+  const labels={all:'全部',打招呼:'打招呼',基本需求:'基本需求',购物餐饮:'购物餐饮',应急:'应急'};
+  document.getElementById('fc-tabs').innerHTML=cats.map(c=>`<button class="${fcCat===c?'on':''}" onclick="fcFilter('${c}')">${labels[c]||c}</button>`).join('');
+  updateFC();
+}
+
+function fcFilter(c){fcCat=c;fcCards=c==='all'?[...survivalCards]:survivalCards.filter(x=>x.cat===c);fcIdx=0;fcFlipped=false;updateFC();}
+function updateFC(){
+  const card=fcCards[fcIdx];if(!card)return;
+  document.getElementById('fc-cn').textContent=card.cn;
+  document.getElementById('fc-en').textContent=card.en;
+  document.getElementById('fc-pron').textContent='🔊 '+card.pron;
+  document.getElementById('fc-num').textContent=(fcIdx+1)+'/'+fcCards.length;
+  document.getElementById('fc-card').classList.remove('flipped');fcFlipped=false;
+}
+function flipFC(){fcFlipped=!fcFlipped;document.getElementById('fc-card').classList.toggle('flipped',fcFlipped);}
+function fcNext(){fcIdx=(fcIdx+1)%fcCards.length;updateFC();}
+function fcPrev(){fcIdx=(fcIdx-1+fcCards.length)%fcCards.length;updateFC();}
+
+// ============ VIDEOS ============
+function renderVideos(){
+  const lvlNote=S.level?`<p style="font-size:12px;color:var(--blue);margin-bottom:8px;">🎯 根据你的${S.level}水平，重点关注：${S.level==='A1'?'音标发音 + 零基础口语':S.level==='A2'?'零基础口语 + 听力跟读':'听力跟读 + 影视学英语'} 类别</p>`:'';
+  document.getElementById('video-content').innerHTML=lvlNote+videoData.map(cat=>`
+    <div class="card"><h2>${cat.cat}</h2><div class="vgrid2">
+      ${cat.items.map(v=>`<div class="vcard" onclick="window.open('${v.link}','_blank')">
+        <div class="vi">${v.icon}</div><div class="vt">${v.title}</div><div class="vm">${v.meta}</div><span class="vl">🔗 点击跳转B站 →</span>
+      </div>`).join('')}
+    </div></div>
+  `).join('');
+}
+
+// ============ TIMER ============
+let tmSec=15*60, tmRun=false, tmIv=null, tmInit=15*60;
+
+function setTM(m,btn){
+  if(tmRun){clearInterval(tmIv);tmRun=false;document.getElementById('tm-btn').textContent='▶ 开始';}
+  tmSec=m*60;tmInit=m*60;updateTM();
+  document.querySelectorAll('#tm-modes button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function toggleTM(){
+  if(tmRun){clearInterval(tmIv);tmRun=false;document.getElementById('tm-btn').textContent='▶ 继续';document.getElementById('tm-status').textContent='⏸️ 已暂停';}
+  else{tmRun=true;document.getElementById('tm-btn').textContent='⏸ 暂停';document.getElementById('tm-status').textContent='📖 专注学习中…';
+    tmIv=setInterval(()=>{tmSec--;updateTM();if(tmSec<=0){clearInterval(tmIv);tmRun=false;document.getElementById('tm-btn').textContent='▶ 开始';document.getElementById('tm-status').textContent='🎉 时间到！';S.totalMins+=Math.round(tmInit/60);save();refreshHome();}},1000);}
+}
+function resetTM(){clearInterval(tmIv);tmRun=false;tmSec=tmInit;updateTM();document.getElementById('tm-btn').textContent='▶ 开始';document.getElementById('tm-status').textContent='选择时间，开始专注学习';}
+function updateTM(){const m=Math.floor(tmSec/60),s=tmSec%60;document.getElementById('tm-disp').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+
+// ============ SPEECH ============
+let speechVoices=[];
+let selectedVoice=null;
+let isSpeaking=false;
+
+function loadVoices(){
+  speechVoices=speechSynthesis.getVoices();
+  if(!selectedVoice && speechVoices.length>0){
+    // Prefer an English voice
+    const enVoice=speechVoices.find(v=>v.lang.startsWith('en')&&v.name.includes('Google'))||
+                   speechVoices.find(v=>v.lang.startsWith('en')&&v.name.includes('Samantha'))||
+                   speechVoices.find(v=>v.lang.startsWith('en')&&v.name.includes('Daniel'))||
+                   speechVoices.find(v=>v.lang.startsWith('en-US'))||
+                   speechVoices.find(v=>v.lang.startsWith('en'));
+    if(enVoice) selectedVoice=enVoice;
+    updateVoiceSelect();
+  }
+}
+speechSynthesis.onvoiceschanged=loadVoices;
+setTimeout(loadVoices,500);
+
+function speak(text,btnEl){
+  if(isSpeaking){speechSynthesis.cancel();isSpeaking=false;
+    document.querySelectorAll('.spk-btn.speaking,.spk-btn-light.speaking').forEach(b=>b.classList.remove('speaking'));
+    if(btnEl===true)return;}// btnEl===true means "stop"
+  if(!text||btnEl===true)return;
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang='en-US';
+  utter.rate=0.85;// Slightly slower for learners
+  utter.pitch=1;
+  if(selectedVoice) utter.voice=selectedVoice;
+  utter.onstart=()=>{isSpeaking=true;if(btnEl)btnEl.classList.add('speaking');};
+  utter.onend=()=>{isSpeaking=false;if(btnEl)btnEl.classList.remove('speaking');};
+  utter.onerror=()=>{isSpeaking=false;if(btnEl)btnEl.classList.remove('speaking');};
+  speechSynthesis.speak(utter);
+}
+
+function speakStop(){speak(null,true);}
+
+function updateVoiceSelect(){
+  const sel=document.getElementById('voice-selector');
+  if(!sel)return;
+  const enVoices=speechVoices.filter(v=>v.lang.startsWith('en'));
+  sel.innerHTML=enVoices.map(v=>`<option value="${v.name}" ${selectedVoice&&selectedVoice.name===v.name?'selected':''}>${v.name.split(' ').slice(0,2).join(' ')} (${v.lang})</option>`).join('');
+}
+
+function setVoice(name){
+  const v=speechVoices.find(v=>v.name===name);
+  if(v){selectedVoice=v;localStorage.setItem('eng3_voice',name);}
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown',e=>{
+  const pg=document.querySelector('.page.active');if(!pg)return;
+  if(pg.id==='pg-flashcards'){
+    if(e.key==='ArrowRight')fcNext();if(e.key==='ArrowLeft')fcPrev();
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();flipFC();}
+  }
+});
+
+// ============ INIT ============
+// Load saved voice preference
+const savedVoice=localStorage.getItem('eng3_voice');
+if(savedVoice){
+  // Wait for voices to load then set
+  const trySetVoice=()=>{
+    const voices=speechSynthesis.getVoices();
+    const v=voices.find(v=>v.name===savedVoice);
+    if(v){selectedVoice=v;}else if(voices.length>0){setTimeout(trySetVoice,300);}
+    else{setTimeout(trySetVoice,500);}
+  };
+  trySetVoice();
+}
+refreshHome();
+renderPlan();
+renderLesson();
+renderVocab();
+renderFC();
+renderVideos();
+updateTM();
+// Refresh voice selector after voices load
+setTimeout(()=>{loadVoices();updateVoiceSelect();},800);
+setTimeout(()=>{loadVoices();updateVoiceSelect();},2000);
+</script>
+</body>
+</html>
